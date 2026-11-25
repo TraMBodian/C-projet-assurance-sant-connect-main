@@ -1,0 +1,29 @@
+# ============================================================
+# backend/Dockerfile.dev — Développement avec hot reload
+# Maven offline cache + Spring Boot DevTools + Debug port 5005
+# ============================================================
+
+FROM maven:3.9-eclipse-temurin-21 AS dev
+
+WORKDIR /app
+
+# Install dev tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cache dependencies
+COPY pom.xml .
+RUN mvn dependency:go-offline -q
+
+# Source code (monté en volume en dev)
+COPY src ./src
+
+# Expose ports
+EXPOSE 3001 5005
+
+# Default command (overridden in docker-compose)
+CMD ["mvn", "spring-boot:run", \
+    "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005", \
+    "-Dspring.profiles.active=postgres", \
+    "-Dserver.port=3001"]

@@ -1,0 +1,80 @@
+# ============================================================
+# docker-compose.prod.yml — Root override production
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# ============================================================
+
+services:
+  backend:
+    extends:
+      file: backend/docker-compose.yml
+      service: backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      JAVA_OPTS: -Xms1g -Xmx2g -XX:+UseG1GC -XX:MaxRAMPercentage=75
+    ports:
+      - "3001:3001"
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  frontend:
+    extends:
+      file: frontend/docker-compose.yml
+      service: frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.25'
+        reservations:
+          memory: 128M
+          cpus: '0.1'
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Pas de postgres en prod - utilise Supabase géré
+  postgres:
+    profiles: ["never"]
+
+volumes:
+  # uploads_data géré par le backend docker-compose.yml (bind mount dans prod)
+  # Pas de définition ici pour éviter conflit
+
+networks:
+  default:
+    name: assurance-prod-network
+    external: true

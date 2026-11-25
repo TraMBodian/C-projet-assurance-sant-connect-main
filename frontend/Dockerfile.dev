@@ -1,0 +1,20 @@
+# ============================================================
+# docker/local/Dockerfile.frontend — Développement Vite HMR
+# node_modules en volume anonyme pour perf
+# ============================================================
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install dependencies (cached layer)
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Source code (monté en volume en dev)
+# node_modules préservé via volume anonyme dans compose
+
+EXPOSE 5173
+
+# Vite dev server avec HMR
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]

@@ -1,0 +1,51 @@
+# ============================================================
+# backend/docker-compose.dev.yml — Override développement backend
+# Usage: docker compose -f backend/docker-compose.yml -f backend/docker-compose.dev.yml up
+# ============================================================
+
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: assurance_dev
+      POSTGRES_PASSWORD: dev_password_2024
+      POSTGRES_DB: assurance_sante_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../src/main/resources/db/migration:/docker-entrypoint-initdb.d:ro
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      SPRING_PROFILE: postgres
+      DB_URL: jdbc:postgresql://postgres:5432/assurance_sante_dev
+      DB_USER: assurance_dev
+      DB_PASSWORD: dev_password_2024
+      JWT_SECRET: dev_jwt_secret_minimum_64_characters_long_for_development_only
+      JWT_EXPIRATION_MS: 86400000
+      ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000
+      ADMIN_EMAILS: admin@local.dev
+      ADMIN_DEFAULT_PASSWORD: Admin123!
+      MAIL_USERNAME: 
+      MAIL_PASSWORD: 
+      SUPABASE_URL: https://demo.supabase.co
+      SUPABASE_ANON_KEY: demo-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: demo-service-role-key
+      JAVA_OPTS: -Xms512m -Xmx1g -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    ports:
+      - "3001:3001"
+      - "5005:5005"
+    volumes:
+      - ./src:/app/src:ro
+      - ./pom.xml:/app/pom.xml:ro
+      - uploads_data:/app/uploads
+    command: >
+      mvn spring-boot:run -Dspring-boot.run.jvmArguments='-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  uploads_data:

@@ -1,0 +1,33 @@
+# ============================================================
+# frontend/docker-compose.yml — Stack frontend seulement
+# Usage: docker compose -f frontend/docker-compose.yml up
+#        docker compose -f frontend/docker-compose.yml -f frontend/docker-compose.dev.yml up
+# ============================================================
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: ${DOCKERFILE:-Dockerfile}
+    container_name: assurance-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+      VITE_PROXY_TARGET: ${VITE_PROXY_TARGET:-http://backend:3001}
+      VITE_PUSHER_APP_KEY: ${VITE_PUSHER_APP_KEY}
+      VITE_PUSHER_CLUSTER: ${VITE_PUSHER_CLUSTER:-eu}
+      VITE_ELEVENLABS_AGENT_ID: ${VITE_ELEVENLABS_AGENT_ID}
+      VITE_ELEVENLABS_API_KEY: ${VITE_ELEVENLABS_API_KEY}
+      VITE_ANTHROPIC_API_KEY: ${VITE_ANTHROPIC_API_KEY}
+    ports:
+      - "5173:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  default:
+    name: assurance-frontend-network
+    external: false
