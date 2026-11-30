@@ -2,13 +2,14 @@ package com.assurance.sante.connect.dto;
 
 import lombok.*;
 import com.assurance.sante.connect.entity.User;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class UserDto {
-    private Long id;
+    private UUID id;
     private String email;
     private String fullName;
     private String role;

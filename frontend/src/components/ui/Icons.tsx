@@ -4,7 +4,7 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
   size?: number;
 }
 
-function Icon({ size = 24, strokeWidth = 2, fill = "none", children, ...props }: IconProps & { strokeWidth?: number; fill?: string; children: React.ReactNode }) {
+function Icon({ size = 24, strokeWidth = 2, fill = "none", children, ...props }: IconProps & { fill?: string; children: React.ReactNode }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

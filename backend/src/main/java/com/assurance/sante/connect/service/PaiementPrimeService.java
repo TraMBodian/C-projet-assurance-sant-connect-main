@@ -10,6 +10,7 @@ import com.assurance.sante.connect.repository.PoliceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -35,11 +37,11 @@ public class PaiementPrimeService {
         return paiementRepository.findAllByOrderByDateEcheanceDesc();
     }
 
-    public List<PaiementPrime> getByPolice(Long policeId) {
+    public List<PaiementPrime> getByPolice(UUID policeId) {
         return paiementRepository.findByPoliceIdOrderByDateEcheanceDesc(policeId);
     }
 
-    public List<PaiementPrime> getByAssure(Long assureId) {
+    public List<PaiementPrime> getByAssure(UUID assureId) {
         return paiementRepository.findByAssureIdOrderByDateEcheanceDesc(assureId);
     }
 
@@ -47,7 +49,7 @@ public class PaiementPrimeService {
         return paiementRepository.findByStatutOrderByDateEcheanceAsc(PaiementPrime.StatutPaiement.EN_RETARD);
     }
 
-    public PaiementPrime getById(Long id) {
+    public PaiementPrime getById(UUID id) {
         return paiementRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Paiement non trouvé : " + id));
     }
@@ -56,14 +58,14 @@ public class PaiementPrimeService {
 
     @Transactional
     public PaiementPrime creer(Map<String, Object> data) {
-        Long policeId = toLong(data.get("policeId"));
+        UUID policeId = toLong(data.get("policeId"));
         Police police = policeRepository.findById(policeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Police non trouvée : " + policeId));
 
         Assure assure = null;
         if (police.getAssure() != null) assure = police.getAssure();
         if (data.containsKey("assureId") && data.get("assureId") != null) {
-            Long aid = toLong(data.get("assureId"));
+            UUID aid = toLong(data.get("assureId"));
             assure = assureRepository.findById(aid)
                     .orElseThrow(() -> new ResourceNotFoundException("Assuré non trouvé : " + aid));
         }
@@ -104,7 +106,7 @@ public class PaiementPrimeService {
     // ── Enregistrer un paiement ───────────────────────────────────────────────
 
     @Transactional
-    public PaiementPrime enregistrerPaiement(Long id, Map<String, Object> data) {
+    public PaiementPrime enregistrerPaiement(UUID id, Map<String, Object> data) {
         PaiementPrime p = getById(id);
 
         p.setStatut(PaiementPrime.StatutPaiement.PAYE);
@@ -120,7 +122,7 @@ public class PaiementPrimeService {
     // ── Marquer en retard ─────────────────────────────────────────────────────
 
     @Transactional
-    public PaiementPrime marquerEnRetard(Long id) {
+    public PaiementPrime marquerEnRetard(UUID id) {
         PaiementPrime p = getById(id);
         if (p.getStatut() == PaiementPrime.StatutPaiement.EN_ATTENTE) {
             p.setStatut(PaiementPrime.StatutPaiement.EN_RETARD);
@@ -133,13 +135,13 @@ public class PaiementPrimeService {
     // ── Suppression ───────────────────────────────────────────────────────────
 
     @Transactional
-    public void supprimer(Long id) {
+    public void supprimer(UUID id) {
         PaiementPrime p = getById(id);
         paiementRepository.delete(p);
     }
 
-    private Long toLong(Object v) {
+    private UUID toLong(Object v) {
         if (v == null) throw new IllegalArgumentException("Identifiant manquant");
-        return Long.parseLong(v.toString());
+        return UUID.fromString(v.toString());
     }
 }

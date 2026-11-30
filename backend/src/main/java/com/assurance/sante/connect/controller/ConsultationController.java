@@ -25,12 +25,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/consultations")
@@ -100,7 +102,7 @@ public class ConsultationController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ConsultationDto>> getConsultationById(
-            @PathVariable Long id, Authentication auth, HttpServletRequest request) {
+            @PathVariable UUID id, Authentication auth, HttpServletRequest request) {
         Consultation consultation = consultationService.getConsultationById(id);
         // Contrôle d'accès centralisé : ADMIN, CLIENT propriétaire, ou PRESTATAIRE associé
         if (!medicalAccessService.canAccessConsultation(auth, consultation)) {
@@ -134,9 +136,9 @@ public class ConsultationController {
 
         // Anti auto-association : un PRESTATAIRE ne peut créer une consultation QUE pour
         // lui-même. Le prestataireId du payload est ignoré et remplacé par son identité.
-        Long prestataireId = request.getPrestataireId();
+        UUID prestataireId = request.getPrestataireId();
         if (auth != null && medicalAccessService.isPrestataire(auth)) {
-            Long selfId = medicalAccessService.currentPrestataireId(auth);
+            UUID selfId = medicalAccessService.currentPrestataireId(auth);
             if (selfId == null) {
                 return ResponseEntity.status(403)
                     .body(ApiResponse.error("Aucun prestataire n'est rattaché à votre compte"));
@@ -181,7 +183,7 @@ public class ConsultationController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     public ResponseEntity<ApiResponse<ConsultationDto>> updateConsultation(
-            @PathVariable Long id, @RequestBody Consultation consultationDetails, Authentication auth) {
+            @PathVariable UUID id, @RequestBody Consultation consultationDetails, Authentication auth) {
         // BOLA écriture : un PRESTATAIRE ne modifie que SA consultation
         if (!medicalAccessService.canWriteConsultation(auth, id)) {
             return ResponseEntity.status(403)
@@ -194,7 +196,7 @@ public class ConsultationController {
     @PatchMapping("/{id}/statut")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     public ResponseEntity<ApiResponse<ConsultationDto>> updateStatut(
-            @PathVariable Long id, @RequestBody Map<String, String> body, Authentication auth) {
+            @PathVariable UUID id, @RequestBody Map<String, String> body, Authentication auth) {
         // BOLA écriture : un PRESTATAIRE ne modifie que SA consultation
         if (!medicalAccessService.canWriteConsultation(auth, id)) {
             return ResponseEntity.status(403)
@@ -216,7 +218,7 @@ public class ConsultationController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> deleteConsultation(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deleteConsultation(@PathVariable UUID id) {
         consultationService.deleteConsultation(id);
         return ResponseEntity.ok(ApiResponse.success("Consultation supprimée"));
     }

@@ -15,10 +15,11 @@ export interface AuthUser {
   created_at?: string;
   updated_at?: string;
   photo?: string;
+  specialite?: string;
 }
 
 export interface MyPrestataire {
-  id: number;
+  id: string;
   nom: string;
   type: string;
   email: string;
@@ -26,6 +27,9 @@ export interface MyPrestataire {
   adresse?: string;
   numero?: string;
   statut?: string;
+  ville?: string;
+  specialite?: string;
+  categorie?: string;
 }
 
 interface AuthContextType {

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -42,12 +43,12 @@ public class PoliceService {
         return new PageImpl<>(page, pageable, all.size());
     }
 
-    public Police getPoliceById(Long id) {
+    public Police getPoliceById(UUID id) {
         return policeRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Police not found with id: " + id));
     }
 
-    public Police createPolice(Police police, Long assureId) {
+    public Police createPolice(Police police, UUID assureId) {
         Assure assure = assureRepository.findById(assureId)
             .orElseThrow(() -> new ResourceNotFoundException("Assure not found"));
         police.setAssure(assure);
@@ -58,7 +59,7 @@ public class PoliceService {
         return policeRepository.save(police);
     }
 
-    public Police updatePolice(Long id, Police policeDetails) {
+    public Police updatePolice(UUID id, Police policeDetails) {
         Police police = policeRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Police not found with id: " + id));
 
@@ -70,7 +71,7 @@ public class PoliceService {
         return policeRepository.save(police);
     }
 
-    public void deletePolice(Long id) {
+    public void deletePolice(UUID id) {
         Police police = policeRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Police not found with id: " + id));
         policeRepository.delete(police);

@@ -3,6 +3,7 @@ package com.assurance.sante.connect.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "messages")
@@ -14,13 +15,13 @@ public class Message {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @Column(nullable = false)
-    private Long senderId;
+    private UUID senderId;
 
     @Column(nullable = false)
-    private Long receiverId;
+    private UUID receiverId;
 
     @Column(length = 2000, nullable = false)
     private String content;

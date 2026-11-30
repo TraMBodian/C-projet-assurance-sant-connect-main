@@ -697,7 +697,7 @@ export default function NewGroupePage() {
     const idParam = Number(searchParams.get("id"));
     if (!idParam) return;
     setEditingId(idParam);
-    DataService.getGroupeById(idParam)
+    DataService.getGroupeById(String(idParam))
       .then((groupe) => {
         if (!groupe) return;
         setFormData({
@@ -814,7 +814,7 @@ export default function NewGroupePage() {
     };
     try {
       if (editingId) {
-        await DataService.updateGroupe(editingId, payload);
+        await DataService.updateGroupe(String(editingId), payload);
         toast.success("Groupe modifié avec succès");
       } else {
         await DataService.createGroupe(payload);

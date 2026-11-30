@@ -3,6 +3,7 @@ package com.assurance.sante.connect.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "audit_logs", indexes = {
@@ -17,8 +18,8 @@ import java.time.LocalDateTime;
 public class AuditLog {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false, length = 100)
     private String action;        // ex: ASSURE_CREATE, USER_DELETE, TARIF_UPDATE
@@ -26,7 +27,7 @@ public class AuditLog {
     @Column(nullable = false, length = 100)
     private String entity;        // ex: Assure, User, Tarif
 
-    private Long entityId;        // ID de l'entité concernée
+    private UUID entityId;        // ID de l'entité concernée
 
     @Column(length = 150)
     private String userEmail;     // Email de l'admin/acteur

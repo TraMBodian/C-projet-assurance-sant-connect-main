@@ -3,6 +3,7 @@ package com.assurance.sante.connect.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "assures")
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 public class Assure {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @Column(unique = true, nullable = false)
     private String numero;
@@ -72,7 +73,7 @@ public class Assure {
 
     /** Identifiant de la FamilleAssurance ou GroupeAssurance dont cet assuré fait partie */
     @Column(name = "famille_id")
-    private Long familleId;
+    private UUID familleId;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();

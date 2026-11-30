@@ -7,12 +7,14 @@ import com.assurance.sante.connect.repository.AvenantContratRepository;
 import com.assurance.sante.connect.repository.PoliceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +34,7 @@ public class AvenantContratService {
         return repo.findByAssureEmailOrderByCreatedAtDesc(email);
     }
 
-    public List<AvenantContrat> getByPolice(Long policeId) {
+    public List<AvenantContrat> getByPolice(UUID policeId) {
         return repo.findByPoliceIdOrderByCreatedAtDesc(policeId);
     }
 
@@ -41,7 +43,7 @@ public class AvenantContratService {
     }
 
     public AvenantContrat creer(Map<String, Object> payload, String assureEmail) {
-        Long policeId = Long.parseLong(payload.get("policeId").toString());
+        UUID policeId = UUID.fromString(payload.get("policeId").toString());
         Police police = policeRepo.findById(policeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Police introuvable: " + policeId));
 
@@ -67,7 +69,7 @@ public class AvenantContratService {
         return repo.save(avenant);
     }
 
-    public AvenantContrat approuver(Long id, String commentaire) {
+    public AvenantContrat approuver(UUID id, String commentaire) {
         AvenantContrat a = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Avenant introuvable: " + id));
         a.setStatut(AvenantContrat.StatutAvenant.APPROUVE);
@@ -108,7 +110,7 @@ public class AvenantContratService {
         });
     }
 
-    public AvenantContrat refuser(Long id, String commentaire) {
+    public AvenantContrat refuser(UUID id, String commentaire) {
         AvenantContrat a = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Avenant introuvable: " + id));
         a.setStatut(AvenantContrat.StatutAvenant.REFUSE);
@@ -117,7 +119,7 @@ public class AvenantContratService {
         return repo.save(a);
     }
 
-    public void supprimer(Long id) {
+    public void supprimer(UUID id) {
         repo.deleteById(id);
     }
 }

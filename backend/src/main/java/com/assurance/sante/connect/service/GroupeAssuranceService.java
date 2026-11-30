@@ -13,9 +13,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +33,7 @@ public class GroupeAssuranceService {
         return repository.findAll();
     }
 
-    public GroupeAssurance getById(Long id) {
+    public GroupeAssurance getById(UUID id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Groupe non trouvé : " + id));
     }
@@ -45,7 +47,7 @@ public class GroupeAssuranceService {
     }
 
     @Transactional
-    public GroupeAssurance update(Long id, Map<String, Object> data) {
+    public GroupeAssurance update(UUID id, Map<String, Object> data) {
         GroupeAssurance g = getById(id);
         buildFromMap(g, data);
         g = repository.save(g);
@@ -54,7 +56,7 @@ public class GroupeAssuranceService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(UUID id) {
         GroupeAssurance g = getById(id);
         // Supprimer les assurés liés au groupe
         assureRepository.deleteByNumeroStartingWith("GRP-" + id + "-");

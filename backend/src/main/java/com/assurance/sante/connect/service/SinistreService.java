@@ -10,11 +10,13 @@ import com.assurance.sante.connect.repository.PoliceRepository;
 import com.assurance.sante.connect.repository.SinistreRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +30,7 @@ public class SinistreService {
         return sinistreRepository.findAll();
     }
 
-    public Sinistre getSinistreById(Long id) {
+    public Sinistre getSinistreById(UUID id) {
         return sinistreRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Sinistre not found with id: " + id));
     }
@@ -56,7 +58,7 @@ public class SinistreService {
         return sinistreRepository.save(sinistre);
     }
 
-    public Sinistre updateSinistre(Long id, Sinistre sinistreDetails) {
+    public Sinistre updateSinistre(UUID id, Sinistre sinistreDetails) {
         Sinistre sinistre = sinistreRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Sinistre not found with id: " + id));
 
@@ -69,7 +71,7 @@ public class SinistreService {
         return sinistreRepository.save(sinistre);
     }
 
-    public void deleteSinistre(Long id) {
+    public void deleteSinistre(UUID id) {
         Sinistre sinistre = sinistreRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Sinistre not found with id: " + id));
         sinistreRepository.delete(sinistre);

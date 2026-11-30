@@ -10,10 +10,12 @@ import com.assurance.sante.connect.repository.PrescriptionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -34,7 +36,7 @@ public class PrestationService {
     }
 
     @Transactional(readOnly = true)
-    public PrestationDto getPrestationById(Long id) {
+    public PrestationDto getPrestationById(UUID id) {
         Prestation p = prestationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Prestation not found with id: " + id));
         return PrestationDto.fromEntity(p);
@@ -46,7 +48,7 @@ public class PrestationService {
         return prestationRepository.save(prestation);
     }
 
-    public LignePrestation createLignePrestation(Long prestationId, LignePrestation lignePrestation) {
+    public LignePrestation createLignePrestation(UUID prestationId, LignePrestation lignePrestation) {
         Prestation prestation = prestationRepository.findById(prestationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Prestation not found with id: " + prestationId));
         lignePrestation.setPrestation(prestation);
@@ -56,14 +58,14 @@ public class PrestationService {
     // ─── Lignes ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<LignePrestation> getLignesByPrestation(Long prestationId) {
+    public List<LignePrestation> getLignesByPrestation(UUID prestationId) {
         return lignePrestationRepository.findByPrestationId(prestationId);
     }
 
     // ─── Fourniture ───────────────────────────────────────────────────────────
 
     @Transactional
-    public LignePrestation fournirLignePrestation(Long ligneId, Long prestataireId, Long prescriptionId) {
+    public LignePrestation fournirLignePrestation(UUID ligneId, UUID prestataireId, UUID prescriptionId) {
         LignePrestation ligne = lignePrestationRepository.findLockedById(ligneId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ligne prestation not found with id: " + ligneId));
 
@@ -96,7 +98,7 @@ public class PrestationService {
     }
 
     @Transactional
-    public LignePrestation refuserLignePrestation(Long ligneId, Long prestataireId) {
+    public LignePrestation refuserLignePrestation(UUID ligneId, UUID prestataireId) {
         LignePrestation ligne = lignePrestationRepository.findById(ligneId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ligne prestation not found with id: " + ligneId));
         if (ligne.getStatut() != LignePrestation.StatutLignePrestation.EN_ATTENTE) {
@@ -115,7 +117,7 @@ public class PrestationService {
         return lignePrestationRepository.save(ligne);
     }
 
-    private void updatePrestationStatutIfAllDone(Long prestationId) {
+    private void updatePrestationStatutIfAllDone(UUID prestationId) {
         List<LignePrestation> allLignes = lignePrestationRepository.findByPrestationId(prestationId);
         boolean allFournies = !allLignes.isEmpty() && allLignes.stream()
                 .allMatch(l -> l.getStatut() == LignePrestation.StatutLignePrestation.FOURNIE);

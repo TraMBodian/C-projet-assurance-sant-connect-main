@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
@@ -77,7 +78,7 @@ public class UserController {
 
     /** Admin : n'importe quel user. Utilisateur : seulement son propre profil */
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<UserDto>> getUserById(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ApiResponse<UserDto>> getUserById(@PathVariable UUID id, Authentication auth) {
         if (!isAdmin(auth)) {
             if (!(auth instanceof JwtAuthenticationToken jwt)) return ResponseEntity.status(403).body(ApiResponse.error("Accès refusé"));
             UserDto self = userService.getUserByEmail(jwt.getEmail());
@@ -90,7 +91,7 @@ public class UserController {
     /** Admin : mise à jour complète. Utilisateur : uniquement son propre profil (sans changer role/status) */
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<UserDto>> updateUser(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody UserDto userDto,
             Authentication auth) {
         boolean admin = isAdmin(auth);
@@ -109,7 +110,7 @@ public class UserController {
     /** Changement de mot de passe : admin ou propriétaire du compte */
     @PostMapping("/{id}/change-password")
     public ResponseEntity<ApiResponse<String>> changePassword(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Map<String, String> body,
             Authentication auth,
             HttpServletRequest req) {
@@ -143,7 +144,7 @@ public class UserController {
     /** Réservé aux admins */
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<String>> deleteUser(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             Authentication auth,
             HttpServletRequest req) {
         if (!isAdmin(auth)) return ResponseEntity.status(403).body(ApiResponse.error("Accès refusé"));

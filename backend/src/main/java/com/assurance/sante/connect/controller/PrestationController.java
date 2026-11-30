@@ -21,11 +21,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/prestations")
@@ -87,7 +89,7 @@ public class PrestationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<PrestationDto>> getPrestationById(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ApiResponse<PrestationDto>> getPrestationById(@PathVariable UUID id, Authentication auth) {
         if (auth != null && isClient(auth)) {
             Assure myAssure = assureRepository.findByEmail(auth.getName()).orElse(null);
             Prestation prestation = prestationRepository.findById(id).orElse(null);
@@ -141,7 +143,7 @@ public class PrestationController {
     }
 
     @GetMapping("/{prestationId}/lignes")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getLignes(@PathVariable Long prestationId, Authentication auth) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getLignes(@PathVariable UUID prestationId, Authentication auth) {
         if (auth != null && isClient(auth)) {
             Assure myAssure = assureRepository.findByEmail(auth.getName()).orElse(null);
             Prestation prestation = prestationRepository.findById(prestationId).orElse(null);
@@ -157,7 +159,7 @@ public class PrestationController {
 
     @PostMapping("/{prestationId}/lignes")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
-    public ResponseEntity<ApiResponse<LignePrestation>> createLigne(@PathVariable Long prestationId,
+    public ResponseEntity<ApiResponse<LignePrestation>> createLigne(@PathVariable UUID prestationId,
                                                                      @RequestBody LignePrestation lignePrestation) {
         return ResponseEntity.ok(ApiResponse.success(
                 prestationService.createLignePrestation(prestationId, lignePrestation)));
@@ -171,14 +173,14 @@ public class PrestationController {
     @PostMapping("/lignes/{ligneId}/fournir")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     public ResponseEntity<ApiResponse<LignePrestation>> fournirLigne(
-            @PathVariable Long ligneId,
+            @PathVariable UUID ligneId,
             @RequestBody(required = false) FournirLignePrestationRequest request,
             Authentication auth) {
 
         String email = auth.getName();
         Optional<User> userOpt = userRepository.findByEmail(email);
 
-        Long prestataireId;
+        UUID prestataireId;
 
         if (userOpt.isPresent() && userOpt.get().getRole() == User.UserRole.PRESTATAIRE) {
             Optional<Prestataire> prestOpt = prestataireRepository.findFirstByEmail(email);
@@ -195,7 +197,7 @@ public class PrestationController {
             prestataireId = request.getPrestataireId();
         }
 
-        Long prescriptionId = (request != null) ? request.getPrescriptionId() : null;
+        UUID prescriptionId = (request != null) ? request.getPrescriptionId() : null;
         LignePrestation ligne = prestationService.fournirLignePrestation(ligneId, prestataireId, prescriptionId);
 
         // Notifications ordonnance délivrée
@@ -259,13 +261,13 @@ public class PrestationController {
     @PostMapping("/lignes/{ligneId}/refuser")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     public ResponseEntity<ApiResponse<LignePrestation>> refuserLigne(
-            @PathVariable Long ligneId,
+            @PathVariable UUID ligneId,
             Authentication auth) {
 
         String email = auth.getName();
         Optional<User> userOpt = userRepository.findByEmail(email);
 
-        Long prestataireId = null;
+        UUID prestataireId = null;
 
         if (userOpt.isPresent() && userOpt.get().getRole() == User.UserRole.PRESTATAIRE) {
             Optional<Prestataire> prestOpt = prestataireRepository.findFirstByEmail(email);

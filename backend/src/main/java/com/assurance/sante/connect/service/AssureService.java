@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +34,7 @@ public class AssureService {
         return assureRepository.findWithFilters(s, st, tp, pageable).map(AssureDto::fromEntity);
     }
 
-    public AssureDto getAssureById(Long id) {
+    public AssureDto getAssureById(UUID id) {
         Assure assure = assureRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Assure not found with id: " + id));
         return AssureDto.fromEntity(assure);
@@ -77,7 +78,7 @@ public class AssureService {
         return AssureDto.fromEntity(assure);
     }
 
-    public AssureDto updateAssure(Long id, AssureDto assureDto) {
+    public AssureDto updateAssure(UUID id, AssureDto assureDto) {
         Assure assure = assureRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Assure not found with id: " + id));
 
@@ -105,7 +106,7 @@ public class AssureService {
         return AssureDto.fromEntity(assure);
     }
 
-    public AssureDto updatePhoto(Long id, String photoDataUrl) {
+    public AssureDto updatePhoto(UUID id, String photoDataUrl) {
         Assure assure = assureRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Assure not found with id: " + id));
         assure.setPhoto(photoDataUrl);
@@ -125,7 +126,7 @@ public class AssureService {
     }
 
     @Transactional
-    public void deleteAssure(Long id) {
+    public void deleteAssure(UUID id) {
         Assure assure = assureRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Assure not found with id: " + id));
         // Supprimer les polices liées avant de supprimer l'assuré (contrainte FK)

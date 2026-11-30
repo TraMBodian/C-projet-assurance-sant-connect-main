@@ -48,7 +48,7 @@ export default function PatientDossierPage() {
       DataService.getConsultations().catch(() => []),
       DataService.getPrescriptions().catch(() => []),
       DataService.getPrestations().catch(() => []),
-      apiClient.getDocumentsByAssure(Number(id)).catch(() => []),
+      apiClient.getDocumentsByAssure(String(id)).catch(() => []),
     ])
       .then(([consults, prescripts, prests, docs]) => {
         setConsultations((consults ?? []).filter((c: any) => String(c.assure?.id) === id));
@@ -248,7 +248,7 @@ export default function PatientDossierPage() {
                     documents={documents}
                     canDelete={user?.role === "admin"}
                     onDelete={async (docId) => {
-                      await apiClient.deleteDocument(docId);
+                      await apiClient.deleteDocument(String(docId));
                       setDocuments(prev => prev.filter(d => d.id !== docId));
                     }}
                   />

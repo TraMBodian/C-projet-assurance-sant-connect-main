@@ -33,7 +33,7 @@ export class DataService {
 
   // ─── Polices ────────────────────────────────────────────────────────────────
 
-  static async getPolices() {
+  static async getPolices(_user?: any) {
     const r = await apiClient.getPolices();
     return r.polices ?? [];
   }
@@ -52,7 +52,7 @@ export class DataService {
 
   // ─── Sinistres ──────────────────────────────────────────────────────────────
 
-  static async getSinistres() {
+  static async getSinistres(_user?: any) {
     const r = await apiClient.getSinistres();
     return r.sinistres ?? [];
   }
@@ -102,7 +102,7 @@ export class DataService {
 
   // ─── Prescriptions ──────────────────────────────────────────────────────────
 
-  static async getPrescriptions() {
+  static async getPrescriptions(_user?: any) {
     const r = await apiClient.getPrescriptions();
     return r.prescriptions ?? [];
   }
@@ -135,7 +135,7 @@ export class DataService {
     return apiClient.createLignePrestation(prestationId, data);
   }
 
-  static async fournirLignePrestation(ligneId: string, prestataireId: number, prescriptionId?: number | null) {
+  static async fournirLignePrestation(ligneId: string, prestataireId: string, prescriptionId?: string | null) {
     return apiClient.fournirLignePrestation(ligneId, { prestataireId, prescriptionId });
   }
 
@@ -165,7 +165,7 @@ export class DataService {
     return Array.isArray(data) ? data : [];
   }
 
-  static async getFamilleById(id: number) {
+  static async getFamilleById(id: string) {
     return apiClient.getFamilleById(id);
   }
 
@@ -173,11 +173,11 @@ export class DataService {
     return apiClient.createFamille({ ...data, statut: data.statut ?? "En attente" });
   }
 
-  static async updateFamille(id: number, data: any) {
+  static async updateFamille(id: string, data: any) {
     return apiClient.updateFamille(id, data);
   }
 
-  static async deleteFamille(id: number) {
+  static async deleteFamille(id: string) {
     return apiClient.deleteFamille(id);
   }
 
@@ -188,7 +188,7 @@ export class DataService {
     return Array.isArray(data) ? data : [];
   }
 
-  static async getGroupeById(id: number) {
+  static async getGroupeById(id: string) {
     return apiClient.getGroupeById(id);
   }
 
@@ -196,11 +196,11 @@ export class DataService {
     return apiClient.createGroupe(data);
   }
 
-  static async updateGroupe(id: number, data: any) {
+  static async updateGroupe(id: string, data: any) {
     return apiClient.updateGroupe(id, data);
   }
 
-  static async deleteGroupe(id: number) {
+  static async deleteGroupe(id: string) {
     return apiClient.deleteGroupe(id);
   }
 

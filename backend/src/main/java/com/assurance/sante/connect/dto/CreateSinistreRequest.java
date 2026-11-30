@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -30,8 +31,8 @@ public class CreateSinistreRequest {
     private String statut;
 
     @NotNull(message = "Police requise")
-    private Long policeId;
+    private UUID policeId;
 
     @NotNull(message = "Assuré requis")
-    private Long assureId;
+    private UUID assureId;
 }

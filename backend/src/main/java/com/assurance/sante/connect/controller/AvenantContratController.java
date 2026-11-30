@@ -10,10 +10,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/avenants-contrat")
@@ -44,7 +46,7 @@ public class AvenantContratController {
     /** Avenants d'une police — admin uniquement (évite l'IDOR inter-clients) */
     @GetMapping("/police/{policeId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<List<AvenantContrat>>> getByPolice(@PathVariable Long policeId) {
+    public ResponseEntity<ApiResponse<List<AvenantContrat>>> getByPolice(@PathVariable UUID policeId) {
         return ResponseEntity.ok(ApiResponse.success(service.getByPolice(policeId)));
     }
 
@@ -60,7 +62,7 @@ public class AvenantContratController {
     @PutMapping("/{id}/approuver")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<AvenantContrat>> approuver(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody(required = false) Map<String, Object> body) {
         String commentaire = body != null ? (String) body.getOrDefault("commentaire", "") : "";
         return ResponseEntity.ok(ApiResponse.success(service.approuver(id, commentaire)));
@@ -70,7 +72,7 @@ public class AvenantContratController {
     @PutMapping("/{id}/refuser")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<AvenantContrat>> refuser(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody(required = false) Map<String, Object> body) {
         String commentaire = body != null ? (String) body.getOrDefault("commentaire", "") : "";
         return ResponseEntity.ok(ApiResponse.success(service.refuser(id, commentaire)));
@@ -79,7 +81,7 @@ public class AvenantContratController {
     /** ADMIN supprime */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> supprimer(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> supprimer(@PathVariable UUID id) {
         service.supprimer(id);
         return ResponseEntity.ok(ApiResponse.success("Avenant supprimé"));
     }

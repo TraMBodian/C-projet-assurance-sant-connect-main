@@ -3,6 +3,7 @@ package com.assurance.sante.connect.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "active_sessions")
@@ -13,24 +14,21 @@ import java.time.LocalDateTime;
 public class ActiveSession {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-    private Long userId;
+    @Column(name = "user_id")
+    private UUID userId;
 
-    @Column(name = "full_name")
-    private String fullName;
+    @Column(name = "device_info")
+    private String deviceInfo;
 
-    @Column(unique = false)
-    private String email;
+    @Column(name = "ip_address")
+    private String ipAddress;
 
-    private String role;
+    @Column(name = "last_active")
+    private LocalDateTime lastActive;
 
-    @Column(name = "login_time")
-    private LocalDateTime loginTime;
-
-    @Column(name = "last_activity")
-    private LocalDateTime lastActivity;
-
-    private boolean active;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 }

@@ -2,17 +2,19 @@ package com.assurance.sante.connect.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 public class CreateConsultationRequest {
 
     @NotNull(message = "L'assuré est requis")
-    private Long assureId;
+    private UUID assureId;
 
     @NotNull(message = "Le prestataire est requis")
-    private Long prestataireId;
+    private UUID prestataireId;
 
     private String motif;
 

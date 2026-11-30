@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "demandes_contrat")
@@ -15,7 +16,7 @@ public class DemandeContrat {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     /** Numéro de la police concernée */
     @Column(nullable = false)
@@ -23,7 +24,7 @@ public class DemandeContrat {
 
     /** Id de la police concernée */
     @Column(nullable = false)
-    private Long policeId;
+    private UUID policeId;
 
     /** Email de l'assuré demandeur */
     @Column(nullable = false)

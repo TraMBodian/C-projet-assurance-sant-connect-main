@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +21,7 @@ public class ConsultationService {
     }
 
     @Transactional(readOnly = true)
-    public Consultation getConsultationById(Long id) {
+    public Consultation getConsultationById(UUID id) {
         return consultationRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Consultation not found with id: " + id));
     }
@@ -29,7 +30,7 @@ public class ConsultationService {
         return consultationRepository.save(consultation);
     }
 
-    public Consultation updateConsultation(Long id, Consultation consultationDetails) {
+    public Consultation updateConsultation(UUID id, Consultation consultationDetails) {
         Consultation consultation = consultationRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Consultation not found with id: " + id));
 
@@ -43,7 +44,7 @@ public class ConsultationService {
         return consultationRepository.save(consultation);
     }
 
-    public Consultation updateStatut(Long id, Consultation.ConsultationStatut statut, String motifAnnulation) {
+    public Consultation updateStatut(UUID id, Consultation.ConsultationStatut statut, String motifAnnulation) {
         Consultation consultation = consultationRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Consultation not found with id: " + id));
 
@@ -54,7 +55,7 @@ public class ConsultationService {
         return consultationRepository.save(consultation);
     }
 
-    public void deleteConsultation(Long id) {
+    public void deleteConsultation(UUID id) {
         Consultation consultation = consultationRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Consultation not found with id: " + id));
         consultationRepository.delete(consultation);

@@ -4,13 +4,14 @@ import com.assurance.sante.connect.entity.Sinistre;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class SinistreDto {
-    private Long id;
+    private UUID id;
     private String numero;
     private String type;
     private String description;
@@ -21,7 +22,7 @@ public class SinistreDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     // Infos assuré sans données sensibles imbriquées
-    private Long assureId;
+    private UUID assureId;
     private String assureNom;
     private String assurePrenom;
 

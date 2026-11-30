@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/sinistres")
@@ -62,7 +63,7 @@ public class SinistreController {
 
         if (role == User.UserRole.PRESTATAIRE) {
             // Un prestataire ne voit QUE les sinistres de ses patients ASSIGNÉS (ownership réel).
-            java.util.Set<Long> assureIds = medicalAccessService.assignedPatientIds(auth);
+            java.util.Set<UUID> assureIds = medicalAccessService.assignedPatientIds(auth);
             if (assureIds.isEmpty()) {
                 return ResponseEntity.ok(ApiResponse.success(Map.of("sinistres", List.of())));
             }
@@ -79,7 +80,7 @@ public class SinistreController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Sinistre>> getSinistreById(
-            @PathVariable Long id, Authentication auth, HttpServletRequest request) {
+            @PathVariable UUID id, Authentication auth, HttpServletRequest request) {
         Sinistre sinistre = sinistreService.getSinistreById(id);
         // Contrôle d'accès centralisé : ADMIN, CLIENT propriétaire, ou PRESTATAIRE associé au patient
         if (!medicalAccessService.canAccessSinistre(auth, sinistre)) {
@@ -101,7 +102,7 @@ public class SinistreController {
             // CRITIQUE 5 — Anti-usurpation : un CLIENT ne peut déclarer un sinistre que pour LUI-MÊME.
             // On ignore l'assureId transmis et on force l'assuré rattaché au compte connecté.
             if (medicalAccessService.isClient(auth)) {
-                Long myAssureId = medicalAccessService.currentAssureId(auth);
+                UUID myAssureId = medicalAccessService.currentAssureId(auth);
                 if (myAssureId == null) {
                     return ResponseEntity.status(403)
                         .body(ApiResponse.error("Aucun dossier assuré n'est rattaché à votre compte"));
@@ -115,14 +116,14 @@ public class SinistreController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Sinistre>> updateSinistre(@PathVariable Long id, @RequestBody Sinistre sinistreDetails) {
+    public ResponseEntity<ApiResponse<Sinistre>> updateSinistre(@PathVariable UUID id, @RequestBody Sinistre sinistreDetails) {
         Sinistre updatedSinistre = sinistreService.updateSinistre(id, sinistreDetails);
         return ResponseEntity.ok(ApiResponse.success(updatedSinistre));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> deleteSinistre(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deleteSinistre(@PathVariable UUID id) {
         sinistreService.deleteSinistre(id);
         return ResponseEntity.ok(ApiResponse.success("Sinistre deleted successfully"));
     }
@@ -131,7 +132,7 @@ public class SinistreController {
     @PatchMapping("/{id}/statut")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Sinistre>> updateStatut(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Map<String, Object> body) {
         Sinistre sinistre = sinistreRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Sinistre introuvable: " + id));

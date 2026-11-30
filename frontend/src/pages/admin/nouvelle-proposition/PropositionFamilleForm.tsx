@@ -118,7 +118,7 @@ export default function PropositionFamilleForm({ membresFamille, onBack, onSaved
         tarifsPersoAdulteAge: showTarifsPerso && tarifsPersoAdulteAge ? Number(tarifsPersoAdulteAge) : null,
         observations: observations.trim(),
       };
-      const prop = DataService.createProposition({
+      const prop = await DataService.createProposition({
         type:       "FAMILLE",
         statut,
         envoyeeAt:  statut === "envoyee" ? new Date().toISOString() : null,

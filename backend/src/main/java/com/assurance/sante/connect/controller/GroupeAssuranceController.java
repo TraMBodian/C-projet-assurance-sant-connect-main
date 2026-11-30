@@ -7,9 +7,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/groupes")
@@ -25,7 +27,7 @@ public class GroupeAssuranceController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<GroupeAssurance>> getById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<GroupeAssurance>> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success(service.getById(id)));
     }
 
@@ -36,12 +38,12 @@ public class GroupeAssuranceController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<GroupeAssurance>> update(
-            @PathVariable Long id, @RequestBody Map<String, Object> data) {
+            @PathVariable UUID id, @RequestBody Map<String, Object> data) {
         return ResponseEntity.ok(ApiResponse.success(service.update(id, data)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<String>> delete(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> delete(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.ok(ApiResponse.success("Groupe supprimé"));
     }

@@ -12,10 +12,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/paiements-primes")
@@ -56,7 +58,7 @@ public class PaiementPrimeController {
     /** GET /api/paiements-primes/{id} — ownership requis pour les clients */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<PaiementPrime>> getById(
-            @PathVariable Long id, Authentication auth) {
+            @PathVariable UUID id, Authentication auth) {
         // R3 : domaine financier — un PRESTATAIRE n'accède pas aux paiements
         if (auth != null && userRepository.findByEmail(auth.getName())
                 .map(u -> u.getRole() == User.UserRole.PRESTATAIRE).orElse(false)) {
@@ -79,7 +81,7 @@ public class PaiementPrimeController {
     /** GET /api/paiements-primes/police/{policeId} — admin uniquement (évite l'IDOR inter-clients) */
     @GetMapping("/police/{policeId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<List<PaiementPrime>>> getByPolice(@PathVariable Long policeId) {
+    public ResponseEntity<ApiResponse<List<PaiementPrime>>> getByPolice(@PathVariable UUID policeId) {
         return ResponseEntity.ok(ApiResponse.success(service.getByPolice(policeId)));
     }
 
@@ -101,7 +103,7 @@ public class PaiementPrimeController {
     @PutMapping("/{id}/payer")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PaiementPrime>> payer(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Map<String, Object> data) {
         return ResponseEntity.ok(ApiResponse.success(service.enregistrerPaiement(id, data)));
     }
@@ -109,14 +111,14 @@ public class PaiementPrimeController {
     /** PUT /api/paiements-primes/{id}/retard — marquer en retard (admin) */
     @PutMapping("/{id}/retard")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<PaiementPrime>> retard(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<PaiementPrime>> retard(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.success(service.marquerEnRetard(id)));
     }
 
     /** DELETE /api/paiements-primes/{id} */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> supprimer(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> supprimer(@PathVariable UUID id) {
         service.supprimer(id);
         return ResponseEntity.ok(ApiResponse.success("Paiement supprimé"));
     }

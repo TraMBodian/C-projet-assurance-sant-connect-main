@@ -19,10 +19,12 @@ import com.assurance.sante.connect.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 /**
  * Service centralisé d'autorisation d'accès aux données médicales (BOLA / IDOR).
@@ -71,30 +73,30 @@ public class MedicalAccessService {
     }
 
     /** Id de l'assuré rattaché au compte connecté (CLIENT), ou null. */
-    public Long currentAssureId(Authentication auth) {
+    public UUID currentAssureId(Authentication auth) {
         if (auth == null) return null;
         return assureRepository.findByEmail(auth.getName()).map(Assure::getId).orElse(null);
     }
 
     /** Id du prestataire rattaché au compte connecté (PRESTATAIRE), ou null. */
-    public Long currentPrestataireId(Authentication auth) {
+    public UUID currentPrestataireId(Authentication auth) {
         if (auth == null) return null;
         return prestataireRepository.findFirstByEmail(auth.getName()).map(Prestataire::getId).orElse(null);
     }
 
     // ── Accès patient (assuré) ───────────────────────────────────────────────────
 
-    public boolean canAccessPatient(Authentication auth, Long patientId) {
+    public boolean canAccessPatient(Authentication auth, UUID patientId) {
         if (patientId == null) return false;
         if (isAdmin(auth)) return true;
 
         if (isClient(auth)) {
-            Long myAssureId = currentAssureId(auth);
+            UUID myAssureId = currentAssureId(auth);
             return myAssureId != null && myAssureId.equals(patientId);
         }
 
         if (isPrestataire(auth)) {
-            Long prestId = currentPrestataireId(auth);
+            UUID prestId = currentPrestataireId(auth);
             if (prestId == null) return false;
             // Ownership RÉEL : une assignation ACTIVE doit exister (créée par un ADMIN
             // ou validée par le patient). Une consultation auto-créée ne suffit plus.
@@ -105,15 +107,15 @@ public class MedicalAccessService {
     }
 
     /** Vrai si une assignation ACTIVE lie le prestataire connecté à ce patient. */
-    public boolean hasActiveAssignment(Authentication auth, Long patientId) {
-        Long prestId = currentPrestataireId(auth);
+    public boolean hasActiveAssignment(Authentication auth, UUID patientId) {
+        UUID prestId = currentPrestataireId(auth);
         return prestId != null && patientId != null
             && assignmentRepository.existsByPrestataireIdAndAssureIdAndStatus(prestId, patientId, AssignmentStatus.ACTIVE);
     }
 
     /** Identifiants des patients assignés (ACTIVE) au prestataire connecté. */
-    public Set<Long> assignedPatientIds(Authentication auth) {
-        Long prestId = currentPrestataireId(auth);
+    public Set<UUID> assignedPatientIds(Authentication auth) {
+        UUID prestId = currentPrestataireId(auth);
         if (prestId == null) return Set.of();
         return assignmentRepository.findByPrestataireIdAndStatus(prestId, AssignmentStatus.ACTIVE).stream()
             .filter(a -> a.getAssure() != null)
@@ -123,7 +125,7 @@ public class MedicalAccessService {
 
     // ── Accès consultation ───────────────────────────────────────────────────────
 
-    public boolean canAccessConsultation(Authentication auth, Long consultationId) {
+    public boolean canAccessConsultation(Authentication auth, UUID consultationId) {
         if (consultationId == null) return false;
         return consultationRepository.findById(consultationId)
             .map(c -> canAccessConsultation(auth, c))
@@ -135,13 +137,13 @@ public class MedicalAccessService {
         if (isAdmin(auth)) return true;
 
         if (isClient(auth)) {
-            Long myAssureId = currentAssureId(auth);
+            UUID myAssureId = currentAssureId(auth);
             return myAssureId != null && consultation.getAssure() != null
                 && myAssureId.equals(consultation.getAssure().getId());
         }
 
         if (isPrestataire(auth)) {
-            Long prestId = currentPrestataireId(auth);
+            UUID prestId = currentPrestataireId(auth);
             return prestId != null && consultation.getPrestataire() != null
                 && prestId.equals(consultation.getPrestataire().getId());
         }
@@ -150,7 +152,7 @@ public class MedicalAccessService {
 
     // ── Accès ordonnance ───────────────────────────────────────────────────────
 
-    public boolean canAccessPrescription(Authentication auth, Long prescriptionId) {
+    public boolean canAccessPrescription(Authentication auth, UUID prescriptionId) {
         if (prescriptionId == null) return false;
         return prescriptionRepository.findById(prescriptionId)
             .map(p -> canAccessPrescription(auth, p))
@@ -163,7 +165,7 @@ public class MedicalAccessService {
 
         // Le prescripteur a toujours accès à ses propres ordonnances
         if (isPrestataire(auth)) {
-            Long prestId = currentPrestataireId(auth);
+            UUID prestId = currentPrestataireId(auth);
             if (prestId != null && prescription.getPrescripteur() != null
                     && prestId.equals(prescription.getPrescripteur().getId())) {
                 return true;
@@ -175,7 +177,7 @@ public class MedicalAccessService {
 
     // ── Accès sinistre ───────────────────────────────────────────────────────────
 
-    public boolean canAccessSinistre(Authentication auth, Long sinistreId) {
+    public boolean canAccessSinistre(Authentication auth, UUID sinistreId) {
         if (sinistreId == null) return false;
         return sinistreRepository.findById(sinistreId)
             .map(s -> canAccessSinistre(auth, s))
@@ -191,7 +193,7 @@ public class MedicalAccessService {
 
     // ── Accès document médical ────────────────────────────────────────────────────
 
-    public boolean canAccessDocument(Authentication auth, Long documentId) {
+    public boolean canAccessDocument(Authentication auth, UUID documentId) {
         if (documentId == null) return false;
         return documentRepository.findById(documentId)
             .map(d -> canAccessDocument(auth, d))
@@ -218,7 +220,7 @@ public class MedicalAccessService {
     //  Un CLIENT ne modifie aucune ressource médicale par ces voies.
     // ════════════════════════════════════════════════════════════════════════════
 
-    public boolean canWriteConsultation(Authentication auth, Long consultationId) {
+    public boolean canWriteConsultation(Authentication auth, UUID consultationId) {
         if (consultationId == null) return false;
         return consultationRepository.findById(consultationId)
             .map(c -> canWriteConsultation(auth, c))
@@ -229,14 +231,14 @@ public class MedicalAccessService {
         if (consultation == null) return false;
         if (isAdmin(auth)) return true;
         if (isPrestataire(auth)) {
-            Long prestId = currentPrestataireId(auth);
+            UUID prestId = currentPrestataireId(auth);
             return prestId != null && consultation.getPrestataire() != null
                 && prestId.equals(consultation.getPrestataire().getId());
         }
         return false;
     }
 
-    public boolean canWritePrescription(Authentication auth, Long prescriptionId) {
+    public boolean canWritePrescription(Authentication auth, UUID prescriptionId) {
         if (prescriptionId == null) return false;
         return prescriptionRepository.findById(prescriptionId)
             .map(p -> canWritePrescription(auth, p))
@@ -247,7 +249,7 @@ public class MedicalAccessService {
         if (prescription == null) return false;
         if (isAdmin(auth)) return true;
         if (isPrestataire(auth)) {
-            Long prestId = currentPrestataireId(auth);
+            UUID prestId = currentPrestataireId(auth);
             if (prestId == null) return false;
             // Prescripteur de l'ordonnance
             if (prescription.getPrescripteur() != null
@@ -266,7 +268,7 @@ public class MedicalAccessService {
      * Écriture sur le dossier d'un patient (sinistre, document…). Réservé à l'ADMIN :
      * les prestataires ne modifient pas directement le dossier d'un assuré.
      */
-    public boolean canWritePatient(Authentication auth, Long patientId) {
+    public boolean canWritePatient(Authentication auth, UUID patientId) {
         return isAdmin(auth);
     }
 }

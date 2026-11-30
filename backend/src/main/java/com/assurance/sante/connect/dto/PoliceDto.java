@@ -4,13 +4,14 @@ import com.assurance.sante.connect.entity.Police;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class PoliceDto {
-    private Long id;
+    private UUID id;
     private String numero;
     private String type;
     private String couverture;
@@ -20,7 +21,7 @@ public class PoliceDto {
     private LocalDateTime dateFin;
     private LocalDateTime createdAt;
     // Infos assuré en clair — sans données sensibles imbriquées complètes
-    private Long assureId;
+    private UUID assureId;
     private String assureNom;
     private String assurePrenom;
     private String assureNumero;

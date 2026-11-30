@@ -66,8 +66,8 @@ public class DocumentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     public ResponseEntity<ApiResponse<DocumentMedicalDto>> upload(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "assureId",      required = false) Long assureId,
-            @RequestParam(value = "consultationId", required = false) Long consultationId,
+            @RequestParam(value = "assureId",      required = false) UUID assureId,
+            @RequestParam(value = "consultationId", required = false) UUID consultationId,
             @RequestParam(value = "description",    required = false) String description,
             Authentication auth) throws IOException {
 
@@ -145,7 +145,7 @@ public class DocumentController {
 
     @GetMapping("/{id}/download")
     public ResponseEntity<Resource> download(
-            @PathVariable Long id, Authentication auth, HttpServletRequest request) throws MalformedURLException {
+            @PathVariable UUID id, Authentication auth, HttpServletRequest request) throws MalformedURLException {
         DocumentMedical doc = documentRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Document introuvable: " + id));
 
@@ -178,7 +178,7 @@ public class DocumentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE', 'CLIENT')")
     public ResponseEntity<ApiResponse<DocumentMedicalDto>> clientUpload(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "consultationId", required = false) Long consultationId,
+            @RequestParam(value = "consultationId", required = false) UUID consultationId,
             @RequestParam(value = "description",    required = false) String description,
             Authentication auth) throws IOException {
 
@@ -244,7 +244,7 @@ public class DocumentController {
 
     @GetMapping("/consultation/{consultationId}")
     public ResponseEntity<ApiResponse<List<DocumentMedicalDto>>> byConsultation(
-            @PathVariable Long consultationId, Authentication auth, HttpServletRequest request) {
+            @PathVariable UUID consultationId, Authentication auth, HttpServletRequest request) {
         // Contrôle d'accès centralisé : ADMIN, CLIENT propriétaire, ou PRESTATAIRE associé
         if (!medicalAccessService.canAccessConsultation(auth, consultationId)) {
             return ResponseEntity.status(403)
@@ -258,7 +258,7 @@ public class DocumentController {
 
     @GetMapping("/assure/{assureId}")
     public ResponseEntity<ApiResponse<List<DocumentMedicalDto>>> byAssure(
-            @PathVariable Long assureId, Authentication auth, HttpServletRequest request) {
+            @PathVariable UUID assureId, Authentication auth, HttpServletRequest request) {
         // Contrôle d'accès centralisé : ADMIN, CLIENT propriétaire, ou PRESTATAIRE associé au patient
         if (!medicalAccessService.canAccessPatient(auth, assureId)) {
             return ResponseEntity.status(403)
@@ -272,7 +272,7 @@ public class DocumentController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> delete(@PathVariable Long id) throws IOException {
+    public ResponseEntity<ApiResponse<String>> delete(@PathVariable UUID id) throws IOException {
         DocumentMedical doc = documentRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Document introuvable: " + id));
 

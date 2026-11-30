@@ -703,7 +703,7 @@ function SmartTimeline({ activities }: { activities: DashboardStats['recentActiv
                   <p className="text-xs text-gray-600 mt-0.5">{item.detail}</p>
                 )}
                 <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500">
-                  <span>{item.statusLabel}</span>
+                  <span>{item.type}</span>
                   <span>•</span>
                   <span>{item.timeLabel}</span>
                 </div>

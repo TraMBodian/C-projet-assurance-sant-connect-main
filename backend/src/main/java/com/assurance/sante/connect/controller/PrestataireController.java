@@ -15,12 +15,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/prestataires")
@@ -80,7 +82,7 @@ public class PrestataireController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<PrestataireDto>> getPrestataireById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<PrestataireDto>> getPrestataireById(@PathVariable UUID id) {
         Prestataire prestataire = prestataireService.getPrestataireById(id);
         return ResponseEntity.ok(ApiResponse.success(PrestataireDto.fromEntity(prestataire)));
     }
@@ -88,7 +90,7 @@ public class PrestataireController {
     /** Statistiques réelles d'un prestataire basées sur ses consultations */
     @GetMapping("/{id}/stats")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getPrestataireStats(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getPrestataireStats(@PathVariable UUID id) {
         Prestataire prestataire = prestataireRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Prestataire not found: " + id));
 
@@ -169,14 +171,14 @@ public class PrestataireController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PrestataireDto>> updatePrestataire(
-            @PathVariable Long id, @RequestBody Prestataire prestataireDetails) {
+            @PathVariable UUID id, @RequestBody Prestataire prestataireDetails) {
         return ResponseEntity.ok(ApiResponse.success(
             PrestataireDto.fromEntity(prestataireService.updatePrestataire(id, prestataireDetails))));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> deletePrestataire(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deletePrestataire(@PathVariable UUID id) {
         prestataireService.deletePrestataire(id);
         return ResponseEntity.ok(ApiResponse.success("Prestataire supprimé"));
     }

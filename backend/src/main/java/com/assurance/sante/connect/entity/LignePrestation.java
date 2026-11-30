@@ -3,6 +3,7 @@ package com.assurance.sante.connect.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "ligne_prestation", indexes = {
@@ -17,14 +18,14 @@ public class LignePrestation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     @ManyToOne
     @JoinColumn(name = "prestation_id", nullable = false)
     private Prestation prestation;
 
     @Column(name = "produit_id")
-    private Long produitId;
+    private UUID produitId;
 
     @Column(name = "produit_nom")
     private String produitNom;

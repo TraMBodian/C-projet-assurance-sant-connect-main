@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import java.util.UUID;
 
 /**
  * Requête d'envoi de message.
@@ -16,7 +17,7 @@ import lombok.Data;
 public class SendMessageRequest {
 
     @NotNull(message = "Destinataire requis")
-    private Long receiverId;
+    private UUID receiverId;
 
     @NotBlank(message = "Message requis")
     @Size(max = 2000, message = "Message trop long (max 2000 caractères)")

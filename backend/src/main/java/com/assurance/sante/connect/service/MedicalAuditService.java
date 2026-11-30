@@ -4,6 +4,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 /**
  * Journalisation des accès aux données médicales sensibles (exigence HIPAA / RGPD :
@@ -32,7 +33,7 @@ public class MedicalAuditService {
      * @param resourceId   identifiant de la ressource consultée
      * @param ip           adresse IP résolue de l'appelant
      */
-    public void logAccess(Authentication auth, String resourceType, Long resourceId, String ip) {
+    public void logAccess(Authentication auth, String resourceType, UUID resourceId, String ip) {
         String email = auth != null ? auth.getName() : "anonymous";
         String role  = auth != null
             ? auth.getAuthorities().stream()

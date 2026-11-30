@@ -35,7 +35,7 @@ public class AuthService {
 
         Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
 
-        if (userOpt.isEmpty() || !passwordEncoder.matches(request.getPassword(), userOpt.get().getPassword())) {
+        if (userOpt.isEmpty() || !passwordEncoder.matches(request.getPassword(), userOpt.get().getPasswordHash())) {
             rateLimiter.checkAndRegisterFailure(request.getEmail());
             throw new UnauthorizedException("Email ou mot de passe incorrect");
         }
@@ -95,7 +95,7 @@ public class AuthService {
 
         User user = User.builder()
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .fullName(request.getFullName())
                 .role(User.UserRole.valueOf(request.getRole().toUpperCase()))
                 .organization(request.getOrganization())

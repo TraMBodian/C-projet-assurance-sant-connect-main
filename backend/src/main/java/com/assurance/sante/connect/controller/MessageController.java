@@ -16,11 +16,13 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -40,7 +42,7 @@ public class MessageController {
     }
 
     /** Persiste et notifie un message dont l'expéditeur est DÉJÀ authentifié côté serveur. */
-    private Message persistAndNotify(User sender, Long receiverId, String content) {
+    private Message persistAndNotify(User sender, UUID receiverId, String content) {
         Message message = Message.builder()
                 .senderId(sender.getId())
                 .receiverId(receiverId)
@@ -71,7 +73,7 @@ public class MessageController {
         User sender = resolveSender(principal.getName());
         if (sender == null) return;
 
-        Long receiverId = Long.valueOf(payload.get("receiverId").toString());
+        UUID receiverId = UUID.fromString(payload.get("receiverId").toString());
         String content  = payload.get("content").toString();
         if (content.isBlank() || content.length() > 2000) return;
 
@@ -96,8 +98,8 @@ public class MessageController {
     /** L'utilisateur connecté doit être l'un des deux participants (ou ADMIN). */
     @GetMapping("/conversation/{userId1}/{userId2}")
     public ResponseEntity<ApiResponse<List<Message>>> getConversation(
-            @PathVariable Long userId1,
-            @PathVariable Long userId2,
+            @PathVariable UUID userId1,
+            @PathVariable UUID userId2,
             Authentication auth) {
 
         User caller = resolveSender(auth != null ? auth.getName() : null);
@@ -127,7 +129,7 @@ public class MessageController {
      */
     @GetMapping("/contacts/{userId}")
     public ResponseEntity<ApiResponse<List<ChatContactDto>>> getContacts(
-            @PathVariable Long userId, Authentication auth) {
+            @PathVariable UUID userId, Authentication auth) {
 
         User caller = resolveSender(auth != null ? auth.getName() : null);
         if (caller == null) {
@@ -139,7 +141,7 @@ public class MessageController {
                 .body(ApiResponse.error("Accès refusé : vous ne pouvez consulter que vos propres contacts"));
         }
 
-        List<Long> contactIds = messageRepository.findContactIds(userId);
+        List<UUID> contactIds = messageRepository.findContactIds(userId);
         List<ChatContactDto> contacts = userRepository.findAllById(contactIds).stream()
                 .map(u -> {
                     List<Message> conv = messageRepository.findConversation(userId, u.getId());
@@ -173,7 +175,7 @@ public class MessageController {
      */
     @GetMapping("/users/{excludeId}")
     public ResponseEntity<ApiResponse<List<ChatUserDto>>> getAllUsers(
-            @PathVariable Long excludeId, Authentication auth) {
+            @PathVariable UUID excludeId, Authentication auth) {
 
         User caller = resolveSender(auth != null ? auth.getName() : null);
         if (caller == null) {

@@ -8,11 +8,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -34,7 +36,7 @@ public class NotificationController {
         if (currentUser == null) return ResponseEntity.ok(ApiResponse.success(List.of()));
 
         String userRole = currentUser.getRole().name();
-        Long   userId   = currentUser.getId();
+        UUID userId   = currentUser.getId();
         boolean isAdmin       = "ADMIN".equals(userRole);
         boolean isPrestataire = "PRESTATAIRE".equals(userRole);
         boolean isClient      = "CLIENT".equals(userRole);
@@ -75,7 +77,7 @@ public class NotificationController {
     // ─── PATCH /api/notifications/{id}/read ──────────────────────────────────
     @PatchMapping("/{id}/read")
     public ResponseEntity<ApiResponse<Void>> markAsRead(
-            @PathVariable Long id, Authentication authentication) {
+            @PathVariable UUID id, Authentication authentication) {
         User currentUser = resolveUser(authentication);
         if (currentUser == null) return ResponseEntity.status(401).body(ApiResponse.error("Non authentifié"));
 
@@ -101,7 +103,7 @@ public class NotificationController {
     // ─── DELETE /api/notifications/{id} ──────────────────────────────────────
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(
-            @PathVariable Long id, Authentication authentication) {
+            @PathVariable UUID id, Authentication authentication) {
         User currentUser = resolveUser(authentication);
         if (currentUser == null) return ResponseEntity.status(401).body(ApiResponse.error("Non authentifié"));
 
@@ -211,7 +213,7 @@ public class NotificationController {
         Optional<Prestataire> prestOpt = prestataireRepository.findFirstByEmail(email);
         if (prestOpt.isEmpty()) return list;
 
-        Long prestId = prestOpt.get().getId();
+        UUID prestId = prestOpt.get().getId();
         LocalDateTime now = LocalDateTime.now();
 
         long recentConsult = consultationRepository.findByPrestataireId(prestId).stream()
@@ -234,7 +236,7 @@ public class NotificationController {
         return list;
     }
 
-    private List<Map<String, Object>> buildClientNotifications(Long userId, LocalDateTime since) {
+    private List<Map<String, Object>> buildClientNotifications(UUID userId, LocalDateTime since) {
         List<Map<String, Object>> list = new ArrayList<>();
         sinistreRepository.findAll().stream()
             .filter(s -> s.getAssure() != null && s.getAssure().getId() != null

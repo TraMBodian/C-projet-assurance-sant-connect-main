@@ -2,6 +2,7 @@ package com.assurance.sante.connect.dto;
 
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 /**
  * Contact d'une conversation : utilisateur avec qui l'appelant a déjà échangé.
@@ -10,7 +11,7 @@ import lombok.Data;
 @Data
 @Builder
 public class ChatContactDto {
-    private Long id;
+    private UUID id;
     private String fullName;
     private String role;
     private String lastMessage;

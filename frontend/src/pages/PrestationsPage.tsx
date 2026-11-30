@@ -205,7 +205,7 @@ export default function PrestationsPage() {
     if (type === "fournir" && prestation?.type === "MEDICAMENT" && prestation.assure?.id) {
       setLoadingPrescriptions(true);
       try {
-        const data = await apiClient.getPrescriptionsByAssure(prestation.assure.id);
+        const data = await apiClient.getPrescriptionsByAssure(String(prestation.assure.id));
         setPrescriptions(Array.isArray(data) ? data : []);
       } catch {
         setPrescriptions([]);
@@ -227,7 +227,7 @@ export default function PrestationsPage() {
       if (!targetId) return;
       setActionLoading(String(ligne.id));
       try {
-        await DataService.fournirLignePrestation(String(ligne.id), targetId, confirmDialog.prescriptionId);
+        await DataService.fournirLignePrestation(String(ligne.id), String(targetId), confirmDialog.prescriptionId != null ? String(confirmDialog.prescriptionId) : null);
         toast.success("Ligne validée", { description: "La ligne a été marquée comme fournie." });
         await loadLignes(prestationId, true);
         await loadPrestations();

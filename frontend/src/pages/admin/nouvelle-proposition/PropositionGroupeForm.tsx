@@ -139,7 +139,7 @@ export default function PropositionGroupeForm({ onBack, onSaved }: Props) {
         tarifsPersoAdulteAge: tarifsPerso?.primeAdulteAge ?? null,
         observations:         observations.trim(),
       };
-      const prop = DataService.createProposition({
+      const prop = await DataService.createProposition({
         type:       "GROUPE",
         statut,
         envoyeeAt:  statut === "envoyee" ? new Date().toISOString() : null,

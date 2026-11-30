@@ -117,7 +117,7 @@ export default function MaladieGroupePage() {
   }, []);
 
   const onDelete = async (id: number) => {
-    await DataService.deleteGroupe(id);
+    await DataService.deleteGroupe(String(id));
     setGroupes(prev => prev.filter(g => g.id !== id));
   };
 

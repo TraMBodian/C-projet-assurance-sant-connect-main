@@ -12,9 +12,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +32,7 @@ public class FamilleAssuranceService {
         return repository.findAll();
     }
 
-    public FamilleAssurance getById(Long id) {
+    public FamilleAssurance getById(UUID id) {
         return repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Famille non trouvée : " + id));
     }
@@ -44,7 +46,7 @@ public class FamilleAssuranceService {
     }
 
     @Transactional
-    public FamilleAssurance update(Long id, Map<String, Object> data) {
+    public FamilleAssurance update(UUID id, Map<String, Object> data) {
         FamilleAssurance f = getById(id);
         buildFromMap(f, data);
         f = repository.save(f);
@@ -53,7 +55,7 @@ public class FamilleAssuranceService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(UUID id) {
         FamilleAssurance f = getById(id);
         assureRepository.deleteByNumeroStartingWith("FAM-" + id + "-");
         repository.delete(f);

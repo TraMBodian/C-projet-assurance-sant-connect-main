@@ -10,12 +10,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Pousse des notifications temps-réel via STOMP WebSocket aux utilisateurs concernés.
@@ -37,7 +39,7 @@ public class RealtimeNotificationService {
      * Notifie un prestataire identifié par son ID.
      * Si le prestataire est lié à un compte User (user_id FK), la notification est envoyée à ce compte.
      */
-    public void notifyPrestataire(Long prestataireId, String type, String message, String link) {
+    public void notifyPrestataire(UUID prestataireId, String type, String message, String link) {
         prestataireRepository.findById(prestataireId).ifPresent(p -> {
             if (p.getUser() != null) {
                 push(p.getUser().getId().toString(), type, message, link, "medium");
@@ -63,7 +65,7 @@ public class RealtimeNotificationService {
     /**
      * Notifie un utilisateur identifié par son userId.
      */
-    public void notifyUser(Long userId, String type, String message, String link, String priority) {
+    public void notifyUser(UUID userId, String type, String message, String link, String priority) {
         push(userId.toString(), type, message, link, priority);
     }
 
@@ -80,7 +82,7 @@ public class RealtimeNotificationService {
         // Persister en base pour l'historique et le multi-device
         try {
             Notification saved = notificationRepository.save(Notification.builder()
-                .userId(Long.parseLong(userId))
+                .userId(UUID.fromString(userId))
                 .type(type)
                 .message(message)
                 .detail("")

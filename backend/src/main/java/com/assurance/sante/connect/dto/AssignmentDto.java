@@ -3,8 +3,10 @@ package com.assurance.sante.connect.dto;
 import com.assurance.sante.connect.entity.PatientProviderAssignment;
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * Vue d'une assignation patient ↔ prestataire (n'expose pas les entités JPA).
@@ -12,10 +14,10 @@ import java.time.LocalDateTime;
 @Data
 @Builder
 public class AssignmentDto {
-    private Long id;
-    private Long assureId;
+    private UUID id;
+    private UUID assureId;
     private String assureNom;
-    private Long prestataireId;
+    private UUID prestataireId;
     private String prestataireNom;
     private String status;
     private String source;

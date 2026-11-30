@@ -3,11 +3,6 @@
 export type StatutProposition = 'brouillon' | 'envoyee' | 'acceptee' | 'refusee' | 'convertie';
 export type TypeProposition   = 'FAMILLE'   | 'GROUPE';
 
-// Types métier — Propositions d'assurance (Cas 1 & 2)
-
-export type StatutProposition = 'brouillon' | 'envoyee' | 'acceptee' | 'refusee' | 'convertie';
-export type TypeProposition   = 'FAMILLE'   | 'GROUPE';
-
 // ─── Données spécifiques Famille ─────────────────────────────────────────────
 
 export interface MembreFamille {

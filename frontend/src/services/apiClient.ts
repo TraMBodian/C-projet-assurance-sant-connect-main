@@ -173,7 +173,7 @@ export class ApiClient {
     return this.request<any[]>('/notifications');
   }
 
-  async markNotificationRead(dbId: number) {
+  async markNotificationRead(dbId: string) {
     return this.request(`/notifications/${dbId}/read`, { method: 'PATCH' });
   }
 
@@ -181,7 +181,7 @@ export class ApiClient {
     return this.request('/notifications/read-all', { method: 'PATCH' });
   }
 
-  async deleteNotification(dbId: number) {
+  async deleteNotification(dbId: string) {
     return this.request(`/notifications/${dbId}`, { method: 'DELETE' });
   }
 
@@ -353,14 +353,14 @@ export class ApiClient {
     });
   }
 
-  async fournirLignePrestation(ligneId: string, data: { prestataireId: number; prescriptionId?: number | null }) {
+  async fournirLignePrestation(ligneId: string, data: { prestataireId: string; prescriptionId?: string | null }) {
     return this.request(`/prestations/lignes/${ligneId}/fournir`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
-  async getPrescriptionsByAssure(assureId: number) {
+  async getPrescriptionsByAssure(assureId: string) {
     const r = await this.request<{ prescriptions: any[] }>(`/prescriptions?assureId=${assureId}`);
     return (r as any)?.prescriptions ?? (Array.isArray(r) ? r : []);
   }
@@ -371,7 +371,7 @@ export class ApiClient {
     return this.request<any[]>('/familles');
   }
 
-  async getFamilleById(id: number) {
+  async getFamilleById(id: string) {
     return this.request<any>(`/familles/${id}`);
   }
 
@@ -379,11 +379,11 @@ export class ApiClient {
     return this.request<any>('/familles', { method: 'POST', body: JSON.stringify(data) });
   }
 
-  async updateFamille(id: number, data: any) {
+  async updateFamille(id: string, data: any) {
     return this.request<any>(`/familles/${id}`, { method: 'PUT', body: JSON.stringify(data) });
   }
 
-  async deleteFamille(id: number) {
+  async deleteFamille(id: string) {
     return this.request(`/familles/${id}`, { method: 'DELETE' });
   }
 
@@ -393,7 +393,7 @@ export class ApiClient {
     return this.request<any[]>('/groupes');
   }
 
-  async getGroupeById(id: number) {
+  async getGroupeById(id: string) {
     return this.request<any>(`/groupes/${id}`);
   }
 
@@ -401,11 +401,11 @@ export class ApiClient {
     return this.request<any>('/groupes', { method: 'POST', body: JSON.stringify(data) });
   }
 
-  async updateGroupe(id: number, data: any) {
+  async updateGroupe(id: string, data: any) {
     return this.request<any>(`/groupes/${id}`, { method: 'PUT', body: JSON.stringify(data) });
   }
 
-  async deleteGroupe(id: number) {
+  async deleteGroupe(id: string) {
     return this.request(`/groupes/${id}`, { method: 'DELETE' });
   }
 
@@ -497,7 +497,7 @@ export class ApiClient {
 
   // ─── Documents médicaux ──────────────────────────────────────────────────
 
-  async clientUploadDocument(file: File, params?: { consultationId?: number; description?: string }) {
+  async clientUploadDocument(file: File, params?: { consultationId?: string; description?: string }) {
     const formData = new FormData();
     formData.append('file', file);
     if (params?.consultationId) formData.append('consultationId', String(params.consultationId));
@@ -518,7 +518,7 @@ export class ApiClient {
     return json.success !== undefined ? json.data : json;
   }
 
-  async uploadDocument(file: File, params: { assureId?: number; consultationId?: number; description?: string }) {
+  async uploadDocument(file: File, params: { assureId?: string; consultationId?: string; description?: string }) {
     const formData = new FormData();
     formData.append('file', file);
     if (params.assureId)      formData.append('assureId',      String(params.assureId));
@@ -540,19 +540,19 @@ export class ApiClient {
     return json.success !== undefined ? json.data : json;
   }
 
-  async getDocumentsByConsultation(consultationId: number) {
+  async getDocumentsByConsultation(consultationId: string) {
     return this.request<any[]>(`/documents/consultation/${consultationId}`);
   }
 
-  async getDocumentsByAssure(assureId: number) {
+  async getDocumentsByAssure(assureId: string) {
     return this.request<any[]>(`/documents/assure/${assureId}`);
   }
 
-  getDocumentDownloadUrl(documentId: number) {
+  getDocumentDownloadUrl(documentId: string) {
     return `${this.baseURL}/documents/${documentId}/download`;
   }
 
-  async deleteDocument(id: number) {
+  async deleteDocument(id: string) {
     return this.request(`/documents/${id}`, { method: 'DELETE' });
   }
 
@@ -601,7 +601,7 @@ export class ApiClient {
   }
 
   /** ADMIN : octroi direct d'une relation (ACTIVE). */
-  async grantAssignment(assureId: number, prestataireId: number) {
+  async grantAssignment(assureId: string, prestataireId: string) {
     return this.request<any>('/assignments', {
       method: 'POST',
       body: JSON.stringify({ assureId, prestataireId }),
@@ -609,7 +609,7 @@ export class ApiClient {
   }
 
   /** PRESTATAIRE : demande de consentement au patient (PENDING). */
-  async requestAssignment(assureId: number) {
+  async requestAssignment(assureId: string) {
     return this.request<any>('/assignments/request', {
       method: 'POST',
       body: JSON.stringify({ assureId }),
@@ -617,17 +617,17 @@ export class ApiClient {
   }
 
   /** CLIENT (patient) : accepte une demande le concernant. */
-  async acceptAssignment(id: number) {
+  async acceptAssignment(id: string) {
     return this.request<any>(`/assignments/${id}/accept`, { method: 'PUT' });
   }
 
   /** CLIENT (patient) : refuse une demande le concernant. */
-  async rejectAssignment(id: number) {
+  async rejectAssignment(id: string) {
     return this.request<any>(`/assignments/${id}/reject`, { method: 'PUT' });
   }
 
   /** ADMIN ou patient : révoque une relation. */
-  async revokeAssignment(id: number) {
+  async revokeAssignment(id: string) {
     return this.request<any>(`/assignments/${id}/revoke`, { method: 'PUT' });
   }
 }

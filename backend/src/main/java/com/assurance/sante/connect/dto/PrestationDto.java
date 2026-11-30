@@ -2,8 +2,10 @@ package com.assurance.sante.connect.dto;
 
 import com.assurance.sante.connect.entity.Prestation;
 import lombok.*;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -11,7 +13,7 @@ import java.time.LocalDateTime;
 @Builder
 public class PrestationDto {
 
-    private Long id;
+    private UUID id;
     private String type;
     private String statut;
     private Long ordonnanceId;
@@ -27,7 +29,7 @@ public class PrestationDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class AssureRef {
-        private Long id;
+        private UUID id;
         private String nom;
         private String prenom;
         private String numero;
@@ -38,7 +40,7 @@ public class PrestationDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class PrestataireRef {
-        private Long id;
+        private UUID id;
         private String nom;
         private String type;
     }

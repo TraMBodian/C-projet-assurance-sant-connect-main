@@ -8,14 +8,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
-public interface AssureRepository extends JpaRepository<Assure, Long> {
+public interface AssureRepository extends JpaRepository<Assure, UUID> {
     Optional<Assure> findByNumero(String numero);
     Optional<Assure> findByEmail(String email);
     java.util.List<Assure> findByNumeroStartingWith(String prefix);
     void deleteByNumeroStartingWith(String prefix);
-    java.util.List<Assure> findByFamilleId(Long familleId);
+    java.util.List<Assure> findByFamilleId(UUID familleId);
 
     @Query("SELECT a FROM Assure a WHERE " +
            "(:search IS NULL OR LOWER(a.nom) LIKE LOWER(CONCAT('%', :search, '%')) " +

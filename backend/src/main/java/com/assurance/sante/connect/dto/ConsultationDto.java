@@ -3,8 +3,10 @@ package com.assurance.sante.connect.dto;
 import com.assurance.sante.connect.entity.Consultation;
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * DTO de consultation : évite de sérialiser directement l'entité JPA (risque de cycles,
@@ -14,7 +16,7 @@ import java.time.LocalDateTime;
 @Builder
 public class ConsultationDto {
 
-    private Long id;
+    private UUID id;
     private String statut;
     private String motif;
     private String diagnostic;
@@ -28,7 +30,7 @@ public class ConsultationDto {
 
     @Data @Builder
     public static class AssureInfo {
-        private Long id;
+        private UUID id;
         private String nom;
         private String prenom;
         private String numero;
@@ -37,7 +39,7 @@ public class ConsultationDto {
 
     @Data @Builder
     public static class PrestataireInfo {
-        private Long id;
+        private UUID id;
         private String nom;
         private String type;
         private String email;

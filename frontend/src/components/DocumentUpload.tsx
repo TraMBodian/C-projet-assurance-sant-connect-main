@@ -39,7 +39,11 @@ export function DocumentUpload({ assureId, consultationId, onUploaded, className
     setError(null);
     setUploading(true);
     try {
-      const doc = await apiClient.uploadDocument(file, { assureId, consultationId, description: description || undefined });
+      const doc = await apiClient.uploadDocument(file, {
+        assureId: assureId != null ? String(assureId) : undefined,
+        consultationId: consultationId != null ? String(consultationId) : undefined,
+        description: description || undefined,
+      });
       setDescription("");
       onUploaded?.(doc);
     } catch (e: any) {

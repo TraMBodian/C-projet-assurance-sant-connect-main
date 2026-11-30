@@ -3,14 +3,16 @@ package com.assurance.sante.connect.dto;
 import com.assurance.sante.connect.entity.Prescription;
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @Builder
 public class PrescriptionDto {
 
-    private Long id;
+    private UUID id;
     private String medicament;
     private String dosage;
     private String duree;
@@ -23,7 +25,7 @@ public class PrescriptionDto {
 
     @Data @Builder
     public static class ConsultationInfo {
-        private Long   id;
+        private UUID id;
         private String statut;
         private String dateConsultation;
         private AssureInfo  assure;
@@ -32,7 +34,7 @@ public class PrescriptionDto {
 
     @Data @Builder
     public static class AssureInfo {
-        private Long   id;
+        private UUID id;
         private String nom;
         private String prenom;
         private String numero;
@@ -40,14 +42,14 @@ public class PrescriptionDto {
 
     @Data @Builder
     public static class ProviderInfo {
-        private Long   id;
+        private UUID id;
         private String nom;
         private String type;
     }
 
     @Data @Builder
     public static class PrescripteurInfo {
-        private Long   id;
+        private UUID id;
         private String nom;
         private String type;
     }

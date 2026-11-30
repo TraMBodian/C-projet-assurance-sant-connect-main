@@ -5,6 +5,26 @@
 -- ============================================================
 
 -- ============================================================
+-- SHIM AUTH SUPABASE (dev local sans Supabase)
+-- En production Supabase fournit déjà le schéma auth et auth.uid().
+-- Ici on les crée de façon idempotente pour que les RLS ci-dessous
+-- puissent référencer auth.uid() sur un Postgres local.
+-- ============================================================
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
+LANGUAGE sql STABLE AS $$
+    SELECT NULL::uuid;
+$$;
+
+-- Rôles Supabase (dev local) pour les GRANT EXECUTE ci-dessous.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role; END IF;
+END $$;
+
+-- ============================================================
 -- ACTIVATION RLS SUR TOUTES LES TABLES
 -- ============================================================
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
@@ -114,11 +134,11 @@ CREATE POLICY "active_sessions_own" ON active_sessions FOR ALL USING (user_id = 
 
 -- Familles
 CREATE POLICY "familles_select_member" ON familles_assurance FOR SELECT USING (id = ANY(get_user_famille_ids()) OR is_admin());
-CREATE POLICY "familles_modify_admin" ON familles_assurance FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "familles_modify_admin" ON familles_assurance FOR ALL USING (is_admin());
 
 -- Groupes
 CREATE POLICY "groupes_select_member" ON groupes_assurance FOR SELECT USING (contact_rh_id = auth.uid() OR is_admin());
-CREATE POLICY "groupes_modify_admin" ON groupes_assurance FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "groupes_modify_admin" ON groupes_assurance FOR ALL USING (is_admin());
 
 -- Assures
 CREATE POLICY "assures_select_family" ON assures FOR SELECT USING (
@@ -133,7 +153,7 @@ CREATE POLICY "assures_update_family_admin" ON assures FOR UPDATE USING (
 
 -- Prestataires
 CREATE POLICY "prestataires_select_public" ON prestataires FOR SELECT USING (statut = 'ACTIF' OR user_id = auth.uid() OR is_admin());
-CREATE POLICY "prestataires_modify_own_admin" ON prestataires FOR INSERT, UPDATE, DELETE USING (user_id = auth.uid() OR is_admin());
+CREATE POLICY "prestataires_modify_own_admin" ON prestataires FOR ALL USING (user_id = auth.uid() OR is_admin());
 
 -- Polices
 CREATE POLICY "polices_select_family" ON polices FOR SELECT USING (
@@ -141,7 +161,7 @@ CREATE POLICY "polices_select_family" ON polices FOR SELECT USING (
     OR famille_id = ANY(get_user_famille_ids())
     OR is_admin()
 );
-CREATE POLICY "polices_modify_admin" ON polices FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "polices_modify_admin" ON polices FOR ALL USING (is_admin());
 
 -- Sinistres
 CREATE POLICY "sinistres_select_family" ON sinistres FOR SELECT USING (
@@ -193,7 +213,7 @@ CREATE POLICY "prestations_update_prestataire" ON prestations FOR UPDATE USING (
 CREATE POLICY "paiements_select_family" ON paiements_primes FOR SELECT USING (
     assure_id IN (SELECT id FROM assures WHERE famille_id = ANY(get_user_famille_ids())) OR is_admin()
 );
-CREATE POLICY "paiements_modify_admin" ON paiements_primes FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "paiements_modify_admin" ON paiements_primes FOR ALL USING (is_admin());
 
 -- Documents
 CREATE POLICY "documents_select_family_prestataire" ON documents_medicaux FOR SELECT USING (
@@ -227,11 +247,11 @@ CREATE POLICY "audit_logs_admin_only" ON audit_logs FOR SELECT USING (is_admin()
 
 -- Tarifs
 CREATE POLICY "tarifs_select_public" ON tarifs FOR SELECT USING (actif = TRUE OR is_admin());
-CREATE POLICY "tarifs_modify_admin" ON tarifs FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "tarifs_modify_admin" ON tarifs FOR ALL USING (is_admin());
 
 -- User familles
 CREATE POLICY "user_familles_select_own" ON user_familles FOR SELECT USING (user_id = auth.uid() OR is_admin());
-CREATE POLICY "user_familles_modify_admin" ON user_familles FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "user_familles_modify_admin" ON user_familles FOR ALL USING (is_admin());
 
 -- Patient provider assignment
 CREATE POLICY "ppa_select_prestataire_admin" ON patient_provider_assignment FOR SELECT USING (
@@ -239,7 +259,7 @@ CREATE POLICY "ppa_select_prestataire_admin" ON patient_provider_assignment FOR 
     OR assure_id IN (SELECT id FROM assures WHERE famille_id = ANY(get_user_famille_ids()))
     OR is_admin()
 );
-CREATE POLICY "ppa_modify_admin" ON patient_provider_assignment FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "ppa_modify_admin" ON patient_provider_assignment FOR ALL USING (is_admin());
 
 -- Rendez-vous
 CREATE POLICY "rdv_select_family_prestataire" ON rendez_vous FOR SELECT USING (
@@ -258,7 +278,7 @@ CREATE POLICY "rdv_update_family_prestataire" ON rendez_vous FOR UPDATE USING (
 CREATE POLICY "remboursements_select_family" ON remboursements FOR SELECT USING (
     assure_id IN (SELECT id FROM assures WHERE famille_id = ANY(get_user_famille_ids())) OR is_admin()
 );
-CREATE POLICY "remboursements_modify_admin" ON remboursements FOR INSERT, UPDATE, DELETE USING (is_admin());
+CREATE POLICY "remboursements_modify_admin" ON remboursements FOR ALL USING (is_admin());
 
 -- ============================================================
 -- TRIGGERS & FONCTIONS D'INTÉGRITÉ (pas de logique métier)
@@ -348,19 +368,22 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Génération numéro
-CREATE OR REPLACE FUNCTION generate_numero(prefix VARCHAR, table_name VARCHAR, column_name VARCHAR)
+CREATE OR REPLACE FUNCTION generate_numero()
 RETURNS TRIGGER AS $$
 DECLARE
     v_numero VARCHAR(100);
     v_year VARCHAR(4);
     v_seq INTEGER;
+    v_prefix VARCHAR := TG_ARGV[0];
+    v_table VARCHAR := TG_ARGV[1];
+    v_column VARCHAR := TG_ARGV[2];
 BEGIN
     IF NEW.numero IS NULL OR NEW.numero = '' THEN
         v_year := TO_CHAR(CURRENT_DATE, 'YYYY');
         EXECUTE format('SELECT COALESCE(MAX(CAST(SUBSTRING(%I FROM %L) AS INTEGER)), 0) + 1 FROM %I WHERE %I LIKE %L',
-            column_name, prefix || v_year || '%', table_name, column_name, prefix || v_year || '%')
+            v_column, v_prefix || v_year || '%', v_table, v_column, v_prefix || v_year || '%')
         INTO v_seq;
-        v_numero := prefix || v_year || LPAD(v_seq::TEXT, 6, '0');
+        v_numero := v_prefix || v_year || LPAD(v_seq::TEXT, 6, '0');
         NEW.numero := v_numero;
     END IF;
     RETURN NEW;
@@ -402,7 +425,6 @@ CREATE TRIGGER trg_rdv_validate_dates BEFORE INSERT OR UPDATE ON rendez_vous FOR
 CREATE TRIGGER trg_lignes_prestation_calculate BEFORE INSERT OR UPDATE ON lignes_prestation FOR EACH ROW EXECUTE FUNCTION calculate_ligne_montant();
 
 -- Triggers génération numéro
-CREATE TRIGGER trg_users_numero BEFORE INSERT ON users FOR EACH ROW EXECUTE FUNCTION generate_numero('USR', 'users', 'numero');
 CREATE TRIGGER trg_assures_numero BEFORE INSERT ON assures FOR EACH ROW EXECUTE FUNCTION generate_numero('ASS', 'assures', 'numero');
 CREATE TRIGGER trg_prestataires_numero BEFORE INSERT ON prestataires FOR EACH ROW EXECUTE FUNCTION generate_numero('PRE', 'prestataires', 'numero');
 CREATE TRIGGER trg_familles_numero BEFORE INSERT ON familles_assurance FOR EACH ROW EXECUTE FUNCTION generate_numero('FAM', 'familles_assurance', 'numero');
@@ -476,17 +498,19 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION cleanup_expired_sessions() RETURNS INTEGER AS $$
-DECLARE v_count INTEGER; BEGIN
+DECLARE v_count INTEGER; v_tmp INTEGER; BEGIN
     DELETE FROM active_sessions WHERE last_active < NOW() - INTERVAL '30 days'; GET DIAGNOSTICS v_count = ROW_COUNT;
-    DELETE FROM refresh_tokens WHERE expires_at < NOW() OR revoked_at IS NOT NULL; GET DIAGNOSTICS v_count = v_count + ROW_COUNT;
+    DELETE FROM refresh_tokens WHERE expires_at < NOW() OR revoked_at IS NOT NULL; GET DIAGNOSTICS v_tmp = ROW_COUNT;
+    v_count := v_count + v_tmp;
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 CREATE OR REPLACE FUNCTION update_polices_status() RETURNS INTEGER AS $$
-DECLARE v_count INTEGER; BEGIN
+DECLARE v_count INTEGER; v_tmp INTEGER; BEGIN
     UPDATE polices SET statut='EXPIREE', updated_at=NOW() WHERE statut='ACTIVE' AND date_fin IS NOT NULL AND date_fin<CURRENT_DATE; GET DIAGNOSTICS v_count=ROW_COUNT;
-    UPDATE polices SET statut='SUSPENDUE', updated_at=NOW() WHERE statut='ACTIVE' AND date_echeance IS NOT NULL AND date_echeance<CURRENT_DATE; GET DIAGNOSTICS v_count=v_count+ROW_COUNT;
+    UPDATE polices SET statut='SUSPENDUE', updated_at=NOW() WHERE statut='ACTIVE' AND date_echeance IS NOT NULL AND date_echeance<CURRENT_DATE; GET DIAGNOSTICS v_tmp=ROW_COUNT;
+    v_count := v_count + v_tmp;
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;

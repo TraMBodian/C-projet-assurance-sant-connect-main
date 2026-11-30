@@ -113,7 +113,7 @@ export default function MaladieFamillePage() {
   }, [location.search, loading]);
 
   const onDelete = async (id: number) => {
-    await DataService.deleteFamille(id);
+    await DataService.deleteFamille(String(id));
     setFamilles(prev => prev.filter(f => f.id !== id));
   };
 

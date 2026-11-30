@@ -7,11 +7,13 @@ import com.assurance.sante.connect.repository.DemandeContratRepository;
 import com.assurance.sante.connect.repository.PoliceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +35,7 @@ public class DemandeContratService {
     }
 
     public DemandeContrat creer(Map<String, Object> payload, String assureEmail) {
-        Long policeId = Long.parseLong(payload.get("policeId").toString());
+        UUID policeId = UUID.fromString(payload.get("policeId").toString());
         Police police = policeRepo.findById(policeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Police introuvable: " + policeId));
 
@@ -61,7 +63,7 @@ public class DemandeContratService {
         return repo.save(demande);
     }
 
-    public DemandeContrat approuver(Long id, String commentaire) {
+    public DemandeContrat approuver(UUID id, String commentaire) {
         DemandeContrat d = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Demande introuvable: " + id));
         d.setStatut(DemandeContrat.StatutDemande.APPROUVEE);
@@ -93,7 +95,7 @@ public class DemandeContratService {
         return repo.save(d);
     }
 
-    public DemandeContrat refuser(Long id, String commentaire) {
+    public DemandeContrat refuser(UUID id, String commentaire) {
         DemandeContrat d = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Demande introuvable: " + id));
         d.setStatut(DemandeContrat.StatutDemande.REFUSEE);
@@ -102,7 +104,7 @@ public class DemandeContratService {
         return repo.save(d);
     }
 
-    public void supprimer(Long id) {
+    public void supprimer(UUID id) {
         repo.deleteById(id);
     }
 }

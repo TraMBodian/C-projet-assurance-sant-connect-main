@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/polices")
@@ -76,7 +77,7 @@ public class PoliceController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Police>> getPoliceById(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ApiResponse<Police>> getPoliceById(@PathVariable UUID id, Authentication auth) {
         // R3 : domaine financier — un PRESTATAIRE n'accède pas aux contrats
         if (auth != null && userRepository.findByEmail(auth.getName())
                 .map(u -> u.getRole() == User.UserRole.PRESTATAIRE).orElse(false)) {
@@ -119,7 +120,7 @@ public class PoliceController {
         }
         // assure optionnel
         if (payload.get("assure") instanceof java.util.Map<?,?> assureMap && assureMap.get("id") != null) {
-            Police created = policeService.createPolice(police, Long.parseLong(assureMap.get("id").toString()));
+            Police created = policeService.createPolice(police, UUID.fromString(assureMap.get("id").toString()));
             return ResponseEntity.ok(ApiResponse.success(created));
         }
         Police created = policeService.createPoliceWithoutAssure(police);
@@ -128,14 +129,14 @@ public class PoliceController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Police>> updatePolice(@PathVariable Long id, @RequestBody Police policeDetails) {
+    public ResponseEntity<ApiResponse<Police>> updatePolice(@PathVariable UUID id, @RequestBody Police policeDetails) {
         Police updatedPolice = policeService.updatePolice(id, policeDetails);
         return ResponseEntity.ok(ApiResponse.success(updatedPolice));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> deletePolice(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deletePolice(@PathVariable UUID id) {
         policeService.deletePolice(id);
         return ResponseEntity.ok(ApiResponse.success("Police deleted successfully"));
     }

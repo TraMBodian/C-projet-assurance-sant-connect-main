@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/assures")
@@ -102,14 +103,14 @@ public class AssureController {
             return ResponseEntity.ok(ApiResponse.success(List.of()));
         }
         Assure monAssure = assureOpt.get();
-        Long familleId = monAssure.getFamilleId();
+        UUID familleId = monAssure.getFamilleId();
 
         // Fallback : si familleId non renseigné (données antérieures), tenter d'extraire du numéro FAM-{id}-{i}
         if (familleId == null) {
             String num = monAssure.getNumero();
             if (num != null && num.matches("FAM-\\d+-\\d+")) {
                 String[] parts = num.split("-");
-                try { familleId = Long.parseLong(parts[1]); } catch (NumberFormatException ignored) {}
+                try { familleId = UUID.fromString(parts[1]); } catch (NumberFormatException ignored) {}
             }
         }
 
@@ -127,7 +128,7 @@ public class AssureController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AssureDto>> getAssureById(
-            @PathVariable Long id, Authentication auth, HttpServletRequest request) {
+            @PathVariable UUID id, Authentication auth, HttpServletRequest request) {
         // R1 : un PRESTATAIRE ne peut consulter le dossier que d'un patient qui lui est associé
         if (auth != null && medicalAccessService.isPrestataire(auth)
                 && !medicalAccessService.canAccessPatient(auth, id)) {
@@ -155,7 +156,7 @@ public class AssureController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")
-    public ResponseEntity<ApiResponse<AssureDto>> updateAssure(@PathVariable Long id, @RequestBody AssureDto assureDto, Authentication auth) {
+    public ResponseEntity<ApiResponse<AssureDto>> updateAssure(@PathVariable UUID id, @RequestBody AssureDto assureDto, Authentication auth) {
         if (auth != null && isClient(auth)) {
             Assure myAssure = assureRepository.findByEmail(auth.getName()).orElse(null);
             if (myAssure == null || !myAssure.getId().equals(id)) {
@@ -181,7 +182,7 @@ public class AssureController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> deleteAssure(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deleteAssure(@PathVariable UUID id) {
         assureService.deleteAssure(id);
         return ResponseEntity.ok(ApiResponse.success("Assure deleted successfully"));
     }
@@ -189,7 +190,7 @@ public class AssureController {
     /** Upload photo (base64 data URL) pour un assuré. */
     @PatchMapping("/{id}/photo")
     public ResponseEntity<ApiResponse<AssureDto>> uploadPhoto(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Map<String, String> body,
             Authentication auth) {
         if (auth != null && isClient(auth)) {
@@ -225,14 +226,14 @@ public class AssureController {
     }
 
     /** Vrai si targetId == myAssure.id OU si targetId appartient à la même famille. */
-    private boolean isFamilyMemberOrSelf(Assure myAssure, Long targetId) {
+    private boolean isFamilyMemberOrSelf(Assure myAssure, UUID targetId) {
         if (myAssure.getId().equals(targetId)) return true;
-        Long familleId = myAssure.getFamilleId();
+        UUID familleId = myAssure.getFamilleId();
         if (familleId == null) {
             // Fallback numéro FAM-{id}-{i}
             String num = myAssure.getNumero();
             if (num != null && num.matches("FAM-\\d+-\\d+")) {
-                try { familleId = Long.parseLong(num.split("-")[1]); } catch (NumberFormatException ignored) {}
+                try { familleId = UUID.fromString(num.split("-")[1]); } catch (NumberFormatException ignored) {}
             }
         }
         if (familleId == null) return false;

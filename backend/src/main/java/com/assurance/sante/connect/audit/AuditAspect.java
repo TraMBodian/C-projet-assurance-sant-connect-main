@@ -10,6 +10,7 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.security.core.Authentication;
+import java.util.UUID;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -70,7 +71,7 @@ public class AuditAspect {
             Method method  = ((MethodSignature) pjp.getSignature()).getMethod();
             String action  = resolveAction(method);
             String entity  = resolveEntity(pjp.getTarget().getClass().getSimpleName());
-            Long   entityId = resolveEntityId(pjp.getArgs());
+            UUID   entityId = resolveEntityId(pjp.getArgs());
             String detail  = buildDetail(method, pjp.getArgs(), entity, entityId);
 
             auditLogService.log(action, entity, entityId, email, role, detail, ip);
@@ -101,16 +102,15 @@ public class AuditAspect {
             .toUpperCase();
     }
 
-    private Long resolveEntityId(Object[] args) {
+    private UUID resolveEntityId(Object[] args) {
         if (args == null) return null;
         for (Object arg : args) {
-            if (arg instanceof Long l) return l;
-            if (arg instanceof Integer i) return i.longValue();
+            if (arg instanceof UUID u) return u;
         }
         return null;
     }
 
-    private String buildDetail(Method method, Object[] args, String entity, Long entityId) {
+    private String buildDetail(Method method, Object[] args, String entity, UUID entityId) {
         StringBuilder sb = new StringBuilder(method.getName());
         if (entityId != null) sb.append(" id=").append(entityId);
         return sb.toString();

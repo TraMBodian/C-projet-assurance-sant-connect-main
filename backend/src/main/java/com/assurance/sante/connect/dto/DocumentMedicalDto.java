@@ -3,26 +3,28 @@ package com.assurance.sante.connect.dto;
 import com.assurance.sante.connect.entity.DocumentMedical;
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @Builder
 public class DocumentMedicalDto {
 
-    private Long id;
+    private UUID id;
     private String nom;
     private String contentType;
     private Long taille;
     private String description;
     private LocalDateTime createdAt;
 
-    private Long assureId;
+    private UUID assureId;
     private String assureNom;
 
-    private Long consultationId;
+    private UUID consultationId;
 
-    private Long uploadedById;
+    private UUID uploadedById;
     private String uploadedByNom;
 
     public static DocumentMedicalDto fromEntity(DocumentMedical d) {

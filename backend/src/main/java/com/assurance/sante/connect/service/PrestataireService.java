@@ -10,6 +10,7 @@ import com.assurance.sante.connect.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +25,7 @@ public class PrestataireService {
         return prestataireRepository.findAll();
     }
 
-    public Prestataire getPrestataireById(Long id) {
+    public Prestataire getPrestataireById(UUID id) {
         return prestataireRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Prestataire not found with id: " + id));
     }
@@ -37,7 +38,7 @@ public class PrestataireService {
         return prestataireRepository.save(prestataire);
     }
 
-    public Prestataire updatePrestataire(Long id, Prestataire prestataireDetails) {
+    public Prestataire updatePrestataire(UUID id, Prestataire prestataireDetails) {
         Prestataire prestataire = prestataireRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Prestataire not found with id: " + id));
 
@@ -58,7 +59,7 @@ public class PrestataireService {
         return prestataireRepository.save(prestataire);
     }
 
-    public void deletePrestataire(Long id) {
+    public void deletePrestataire(UUID id) {
         Prestataire prestataire = prestataireRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Prestataire not found with id: " + id));
 

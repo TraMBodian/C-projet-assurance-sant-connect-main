@@ -3,6 +3,7 @@ package com.assurance.sante.connect.dto;
 import com.assurance.sante.connect.entity.User;
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 /**
  * Vue minimale d'un utilisateur pour le sélecteur de conversation.
@@ -12,7 +13,7 @@ import lombok.Data;
 @Data
 @Builder
 public class ChatUserDto {
-    private Long id;
+    private UUID id;
     private String fullName;
     private String role;
 

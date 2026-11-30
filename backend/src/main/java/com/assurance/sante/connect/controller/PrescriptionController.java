@@ -24,11 +24,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/prescriptions")
@@ -48,7 +50,7 @@ public class PrescriptionController {
     @GetMapping
     public ResponseEntity<ApiResponse<Map<String, Object>>> getAllPrescriptions(
             Authentication auth,
-            @RequestParam(required = false) Long assureId) {
+            @RequestParam(required = false) UUID assureId) {
         String email = auth.getName();
         Optional<User> userOpt = userRepository.findByEmail(email);
 
@@ -100,7 +102,7 @@ public class PrescriptionController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<PrescriptionDto>> getPrescriptionById(
-            @PathVariable Long id, Authentication auth, HttpServletRequest request) {
+            @PathVariable UUID id, Authentication auth, HttpServletRequest request) {
         Prescription prescription = prescriptionService.getPrescriptionById(id);
         // Contrôle d'accès centralisé : ADMIN, CLIENT propriétaire, prescripteur ou prestataire associé
         if (!medicalAccessService.canAccessPrescription(auth, prescription)) {
@@ -154,7 +156,7 @@ public class PrescriptionController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PRESTATAIRE')")
     public ResponseEntity<ApiResponse<PrescriptionDto>> updatePrescription(
-            @PathVariable Long id, @RequestBody Prescription prescriptionDetails, Authentication auth) {
+            @PathVariable UUID id, @RequestBody Prescription prescriptionDetails, Authentication auth) {
         // BOLA écriture : un PRESTATAIRE ne modifie que ses propres ordonnances
         if (!medicalAccessService.canWritePrescription(auth, id)) {
             return ResponseEntity.status(403)
@@ -166,7 +168,7 @@ public class PrescriptionController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<String>> deletePrescription(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deletePrescription(@PathVariable UUID id) {
         prescriptionService.deletePrescription(id);
         return ResponseEntity.ok(ApiResponse.success("Prescription supprimée"));
     }

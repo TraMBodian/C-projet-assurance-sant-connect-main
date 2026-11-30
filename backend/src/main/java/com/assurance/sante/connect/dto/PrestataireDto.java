@@ -3,8 +3,10 @@ package com.assurance.sante.connect.dto;
 import com.assurance.sante.connect.entity.Prestataire;
 import lombok.Builder;
 import lombok.Data;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * DTO de prestataire : évite d'exposer directement l'entité JPA (relation {@code user},
@@ -13,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @Builder
 public class PrestataireDto {
-    private Long id;
+    private UUID id;
     private String numero;
     private String nom;
     private String type;

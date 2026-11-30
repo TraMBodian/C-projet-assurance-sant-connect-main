@@ -16,12 +16,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 /**
  * Gestion des relations patient ↔ prestataire (R2).
@@ -48,10 +50,10 @@ public class AssignmentController {
         if (medicalAccessService.isAdmin(auth)) {
             rows = assignmentRepository.findAll();
         } else if (medicalAccessService.isPrestataire(auth)) {
-            Long prestId = medicalAccessService.currentPrestataireId(auth);
+            UUID prestId = medicalAccessService.currentPrestataireId(auth);
             rows = prestId == null ? List.of() : assignmentRepository.findByPrestataireId(prestId);
         } else { // CLIENT
-            Long assureId = medicalAccessService.currentAssureId(auth);
+            UUID assureId = medicalAccessService.currentAssureId(auth);
             rows = assureId == null ? List.of() : assignmentRepository.findByAssureId(assureId);
         }
         return ResponseEntity.ok(ApiResponse.success(
@@ -63,8 +65,8 @@ public class AssignmentController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<AssignmentDto>> grant(@RequestBody Map<String, Object> body, Authentication auth) {
-        Long assureId = toLong(body.get("assureId"));
-        Long prestataireId = toLong(body.get("prestataireId"));
+        UUID assureId = toLong(body.get("assureId"));
+        UUID prestataireId = toLong(body.get("prestataireId"));
         if (assureId == null || prestataireId == null) {
             return ResponseEntity.badRequest().body(ApiResponse.error("assureId et prestataireId requis"));
         }
@@ -83,11 +85,11 @@ public class AssignmentController {
     @PostMapping("/request")
     @PreAuthorize("hasRole('PRESTATAIRE')")
     public ResponseEntity<ApiResponse<AssignmentDto>> request(@RequestBody Map<String, Object> body, Authentication auth) {
-        Long assureId = toLong(body.get("assureId"));
+        UUID assureId = toLong(body.get("assureId"));
         if (assureId == null) {
             return ResponseEntity.badRequest().body(ApiResponse.error("assureId requis"));
         }
-        Long prestId = medicalAccessService.currentPrestataireId(auth);
+        UUID prestId = medicalAccessService.currentPrestataireId(auth);
         if (prestId == null) {
             return ResponseEntity.status(403).body(ApiResponse.error("Aucun prestataire rattaché à votre compte"));
         }
@@ -111,13 +113,13 @@ public class AssignmentController {
 
     @PutMapping("/{id}/accept")
     @PreAuthorize("hasRole('CLIENT')")
-    public ResponseEntity<ApiResponse<AssignmentDto>> accept(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ApiResponse<AssignmentDto>> accept(@PathVariable UUID id, Authentication auth) {
         return decideAsPatient(id, auth, AssignmentStatus.ACTIVE);
     }
 
     @PutMapping("/{id}/reject")
     @PreAuthorize("hasRole('CLIENT')")
-    public ResponseEntity<ApiResponse<AssignmentDto>> reject(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ApiResponse<AssignmentDto>> reject(@PathVariable UUID id, Authentication auth) {
         return decideAsPatient(id, auth, AssignmentStatus.REVOKED);
     }
 
@@ -125,7 +127,7 @@ public class AssignmentController {
 
     @PutMapping("/{id}/revoke")
     @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")
-    public ResponseEntity<ApiResponse<AssignmentDto>> revoke(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<ApiResponse<AssignmentDto>> revoke(@PathVariable UUID id, Authentication auth) {
         PatientProviderAssignment a = assignmentRepository.findById(id).orElse(null);
         if (a == null) return ResponseEntity.notFound().build();
         if (!medicalAccessService.isAdmin(auth) && !isOwningPatient(a, auth)) {
@@ -139,7 +141,7 @@ public class AssignmentController {
     // ── Helpers ──────────────────────────────────────────────────────────────────
 
     private ResponseEntity<ApiResponse<AssignmentDto>> decideAsPatient(
-            Long id, Authentication auth, AssignmentStatus newStatus) {
+            UUID id, Authentication auth, AssignmentStatus newStatus) {
         PatientProviderAssignment a = assignmentRepository.findById(id).orElse(null);
         if (a == null) return ResponseEntity.notFound().build();
         if (!isOwningPatient(a, auth)) {
@@ -156,7 +158,7 @@ public class AssignmentController {
 
     /** Vrai si l'assignation concerne l'assuré rattaché au CLIENT connecté. */
     private boolean isOwningPatient(PatientProviderAssignment a, Authentication auth) {
-        Long myAssureId = medicalAccessService.currentAssureId(auth);
+        UUID myAssureId = medicalAccessService.currentAssureId(auth);
         return myAssureId != null && a.getAssure() != null && myAssureId.equals(a.getAssure().getId());
     }
 
@@ -179,8 +181,8 @@ public class AssignmentController {
         return assignmentRepository.save(a);
     }
 
-    private Long toLong(Object o) {
+    private UUID toLong(Object o) {
         if (o == null) return null;
-        try { return Long.valueOf(o.toString()); } catch (NumberFormatException e) { return null; }
+        try { return UUID.fromString(o.toString()); } catch (IllegalArgumentException e) { return null; }
     }
 }

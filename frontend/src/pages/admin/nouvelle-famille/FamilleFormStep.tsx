@@ -49,18 +49,24 @@ export default function FamilleFormStep({ questAnswers, onBack }: Props) {
 
   const [beneficiaires, setBeneficiaires] = useState<Beneficiaire[]>([newBeneficiaire()]);
 
-  const [tarifs, setTarifs] = useState<TarifSettings>(getTarifs);
+  const [tarifs, setTarifs] = useState<TarifSettings>(TARIF_DEFAULTS);
 
   const [territorialite, setTerritorialite] = useState({
     senegal: "", afrique: "", resteMonde: "",
   });
+
+  useEffect(() => {
+    let mounted = true;
+    getTarifs().then((t) => { if (mounted) setTarifs(t); });
+    return () => { mounted = false; };
+  }, []);
 
   // Chargement en mode édition
   useEffect(() => {
     const idParam = Number(searchParams.get("id"));
     if (!idParam) return;
     setEditingId(idParam);
-    DataService.getFamilleById(idParam)
+    DataService.getFamilleById(String(idParam))
       .then((famille) => {
         if (!famille) return;
         if (famille.photo) setPhoto(famille.photo);
@@ -186,7 +192,7 @@ export default function FamilleFormStep({ questAnswers, onBack }: Props) {
     };
     try {
       if (editingId) {
-        await DataService.updateFamille(editingId, payload);
+        await DataService.updateFamille(String(editingId), payload);
         toast.success("Famille modifiée avec succès");
       } else {
         await DataService.createFamille(payload);

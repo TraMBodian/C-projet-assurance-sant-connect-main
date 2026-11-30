@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "avenants_contrat")
@@ -15,14 +16,14 @@ public class AvenantContrat {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
     /** Numéro auto-généré de l'avenant */
     @Column(unique = true, nullable = false)
     private String numero;
 
     @Column(nullable = false)
-    private Long policeId;
+    private UUID policeId;
 
     @Column(nullable = false)
     private String policeNumero;

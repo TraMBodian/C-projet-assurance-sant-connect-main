@@ -43,7 +43,7 @@ public class DataInitializer implements CommandLineRunner {
             } else {
                 User admin = User.builder()
                     .email(trimmedEmail)
-                    .password(passwordEncoder.encode(defaultPassword))
+                    .passwordHash(passwordEncoder.encode(defaultPassword))
                     .fullName("Administrateur")
                     .role(User.UserRole.ADMIN)
                     .organization("Assurance Santé Connect")

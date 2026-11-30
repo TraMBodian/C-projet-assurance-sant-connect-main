@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -16,7 +17,7 @@ public class AuditLogService {
     private final AuditLogRepository auditLogRepository;
 
     @Async
-    public void log(String action, String entity, Long entityId,
+    public void log(String action, String entity, UUID entityId,
                     String userEmail, String userRole, String detail, String ip) {
         AuditLog log = AuditLog.builder()
                 .action(action)

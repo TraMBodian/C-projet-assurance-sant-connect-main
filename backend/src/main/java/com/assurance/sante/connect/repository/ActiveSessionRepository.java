@@ -2,13 +2,12 @@ package com.assurance.sante.connect.repository;
 
 import com.assurance.sante.connect.entity.ActiveSession;
 import org.springframework.data.jpa.repository.JpaRepository;
-
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
-public interface ActiveSessionRepository extends JpaRepository<ActiveSession, Long> {
+public interface ActiveSessionRepository extends JpaRepository<ActiveSession, UUID> {
 
-    List<ActiveSession> findByActiveTrue();
+    List<ActiveSession> findByUserId(UUID userId);
 
-    Optional<ActiveSession> findByEmailAndActiveTrue(String email);
+    void deleteByUserId(UUID userId);
 }

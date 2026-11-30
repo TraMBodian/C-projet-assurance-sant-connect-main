@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +21,7 @@ public class PrescriptionService {
     }
 
     @Transactional(readOnly = true)
-    public Prescription getPrescriptionById(Long id) {
+    public Prescription getPrescriptionById(UUID id) {
         return prescriptionRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + id));
     }
@@ -29,7 +30,7 @@ public class PrescriptionService {
         return prescriptionRepository.save(prescription);
     }
 
-    public Prescription updatePrescription(Long id, Prescription prescriptionDetails) {
+    public Prescription updatePrescription(UUID id, Prescription prescriptionDetails) {
         Prescription prescription = prescriptionRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + id));
 
@@ -41,7 +42,7 @@ public class PrescriptionService {
         return prescriptionRepository.save(prescription);
     }
 
-    public void deletePrescription(Long id) {
+    public void deletePrescription(UUID id) {
         Prescription prescription = prescriptionRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Prescription not found with id: " + id));
         prescriptionRepository.delete(prescription);

@@ -12,10 +12,12 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Backfill des assignations patient ↔ prestataire (R2), exécuté au démarrage.
@@ -49,8 +51,8 @@ public class AssignmentBackfillRunner implements ApplicationRunner {
 
         for (Consultation c : consultationRepository.findAll()) {
             if (c.getAssure() == null || c.getPrestataire() == null) continue;
-            Long assureId = c.getAssure().getId();
-            Long prestId  = c.getPrestataire().getId();
+            UUID assureId = c.getAssure().getId();
+            UUID prestId  = c.getPrestataire().getId();
             String key = assureId + "#" + prestId;
             if (!seen.add(key)) continue;
 

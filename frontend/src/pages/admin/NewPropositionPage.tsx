@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import PropositionFamilleForm from "./nouvelle-proposition/PropositionFamilleForm";
 import PropositionGroupeForm  from "./nouvelle-proposition/PropositionGroupeForm";
 import QuestionnaireStep      from "./nouvelle-famille/QuestionnaireStep";
-import type { MembreFamille } from "./nouvelle-proposition/types";
+import type { MembreFamille, TypeProposition } from "./nouvelle-proposition/types";
 
 type Step = "type" | "questionnaire" | "form";
 
