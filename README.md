@@ -42,16 +42,6 @@ L'application supporte 3 bases de données :
 
 📖 **Guide complet** : [DATABASE_SETUP.md](DATABASE_SETUP.md)
 
-## 🔐 Comptes Admin
-- `bassniang7@yahoo.fr` / `admin1`
-- `bodianm372@gmail.com` / `admin1`
-
-## 🛠️ Technologies
-- **Backend** : Spring Boot 3.2, Java 21
-- **Frontend** : React 18, TypeScript, Vite
-- **Base de données** : H2/MySQL/PostgreSQL
-- **Sécurité** : JWT, Spring Security
-- **UI** : Tailwind CSS, shadcn/ui
 
 ## 📱 Fonctionnalités
 - ✅ Gestion des assurés
@@ -61,12 +51,3 @@ L'application supporte 3 bases de données :
 - ✅ Gestion des sinistres
 - ✅ Notifications par email
 - ✅ Interface responsive
-
-## 📞 Contact
-- Téléphone : +221 77 527 97 27
-- Email : bassniang7@yahoo.fr
-"# papsa" 
-"# papsa" 
-"# papsassurances" 
-"# papsassurances" 
-"# papsassurances" 
